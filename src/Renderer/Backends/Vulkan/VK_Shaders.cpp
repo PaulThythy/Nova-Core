@@ -60,10 +60,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
     }
 
     VkDescriptorSet VK_Shaders::FindDescriptorSet(uint32_t set) const {
-        for (const auto& [idx, ds] : m_DescriptorSets) {
-            if (idx == set) return ds;
-        }
-        return VK_NULL_HANDLE;
+        return ResolveDescriptorSet(m_DescriptorSets, set);
     }
 
     VkDevice VK_Shaders::GetDevice() const {

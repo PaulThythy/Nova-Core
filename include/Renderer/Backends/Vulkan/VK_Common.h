@@ -4,6 +4,8 @@
 #include <volk.h>
 #include <cstdint>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "Core/Log.h"
 #include "Renderer/RHI/RHI_RenderGraphTypes.h"
@@ -78,6 +80,16 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
             case RHI::RHI_TextureFormat::Depth24Stencil8: return VK_FORMAT_D24_UNORM_S8_UINT;
             default:                                      return VK_FORMAT_UNDEFINED;
         }
+    }
+
+
+    static inline VkDescriptorSet ResolveDescriptorSet(
+        const std::vector<std::pair<uint32_t, VkDescriptorSet>>& sets, uint32_t setIndex)
+    {
+        for (const auto& [idx, ds] : sets) {
+            if (idx == setIndex) return ds;
+        }
+        return VK_NULL_HANDLE;
     }
 
     static inline bool IsDepthFormat(RHI::RHI_TextureFormat format) {
