@@ -43,6 +43,8 @@ namespace Nova::Core {
         m_LayerStack.Clear();
         m_ImGuiLayer = nullptr;
         DestroyWindow();
+        SDL_Quit();
+        s_Instance = nullptr;
     }
 
     void Application::Run() {
@@ -79,10 +81,9 @@ namespace Nova::Core {
                         break;
                     }
                     case SDL_EVENT_QUIT: {
-                        if (event.window.windowID == mainWindowID) {
-                            WindowClosedEvent e;
-                            m_Window->RaiseEvent(e);
-                        }
+                        // Quit has no window payload (Ctrl+C / SIGTERM / last window).
+                        WindowClosedEvent e;
+                        m_Window->RaiseEvent(e);
                         break;
                     }
                     case SDL_EVENT_MOUSE_MOTION: {
@@ -134,6 +135,8 @@ namespace Nova::Core {
             }
 
             if (SDL_GetWindowFlags(m_Window->GetSDLWindow()) & SDL_WINDOW_MINIMIZED) {
+                // Keep the clock current so the first dt after restore is not a spike.
+                prev = SDL_GetPerformanceCounter();
                 SDL_Delay(10);
                 NV_PROFILE_FRAME_MARK;
                 continue;
@@ -205,11 +208,9 @@ namespace Nova::Core {
     }
 
     void Application::DestroyWindow() {
-        if (m_Window) {
-            m_Window->Destroy();
-            delete m_Window;
-            m_Window = nullptr;
-        }
+        // Window::~Window calls Destroy(); do not call it explicitly here.
+        delete m_Window;
+        m_Window = nullptr;
     }
 
     void Application::OnEvent(Event& e) {

@@ -93,20 +93,20 @@ namespace Nova::Core::Math {
 	                         uint32_t maxDepth,
 	                         const Vertex* vertices,
 	                         const uint32_t* indices) {
-		auto& node = m_Nodes[static_cast<size_t>(nodeIndex)];
-		node.m_Bounds = ComputeBounds(triangleIndices, vertices, indices);
+		const size_t nodeIdx = static_cast<size_t>(nodeIndex);
+		m_Nodes[nodeIdx].m_Bounds = ComputeBounds(triangleIndices, vertices, indices);
 
 		if ((depth + 1) >= maxDepth || triangleIndices.size() <= 2) {
-			node.m_TriangleIndices = std::move(triangleIndices);
+			m_Nodes[nodeIdx].m_TriangleIndices = std::move(triangleIndices);
 			return;
 		}
 
-		const glm::vec3 extent = node.m_Bounds.GetExtents();
+		const glm::vec3 extent = m_Nodes[nodeIdx].m_Bounds.GetExtents();
 		int axis = 0;
 		if (extent.y > extent[axis]) axis = 1;
 		if (extent.z > extent[axis]) axis = 2;
 
-		const float split = node.m_Bounds.GetCenter()[axis];
+		const float split = m_Nodes[nodeIdx].m_Bounds.GetCenter()[axis];
 
 		std::vector<uint32_t> left;
 		std::vector<uint32_t> right;
@@ -127,17 +127,19 @@ namespace Nova::Core::Math {
 		}
 
 		if (left.empty() || right.empty()) {
-			node.m_TriangleIndices = std::move(triangleIndices);
+			m_Nodes[nodeIdx].m_TriangleIndices = std::move(triangleIndices);
 			return;
 		}
 
-		node.m_LeftChild = static_cast<int>(m_Nodes.size());
+		const int leftChild = static_cast<int>(m_Nodes.size());
 		m_Nodes.emplace_back();
-		node.m_RightChild = static_cast<int>(m_Nodes.size());
+		const int rightChild = static_cast<int>(m_Nodes.size());
 		m_Nodes.emplace_back();
+		m_Nodes[nodeIdx].m_LeftChild = leftChild;
+		m_Nodes[nodeIdx].m_RightChild = rightChild;
 
-		BuildNode(node.m_LeftChild, left, depth + 1, maxDepth, vertices, indices);
-		BuildNode(node.m_RightChild, right, depth + 1, maxDepth, vertices, indices);
+		BuildNode(leftChild, left, depth + 1, maxDepth, vertices, indices);
+		BuildNode(rightChild, right, depth + 1, maxDepth, vertices, indices);
 	}
 
 	void AABBTree::Build(const Vertex* vertices, uint32_t vertexCount,

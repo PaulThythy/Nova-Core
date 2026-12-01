@@ -2,6 +2,8 @@
 #define WINDOW_H
 
 #include <functional>
+#include <string>
+
 #include <SDL3/SDL.h>
 
 #include "Api.h"
@@ -18,7 +20,7 @@ namespace Nova::Core {
     class NV_API Window {
     public:
         struct NV_API WindowDesc {
-            const char* m_Title = "Nova Engine";
+            std::string m_Title = "Nova Engine";
             int m_Width         = 1280;
             int m_Height        = 720;
             bool m_Resizable    = true;
