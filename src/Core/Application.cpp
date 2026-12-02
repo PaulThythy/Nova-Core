@@ -2,6 +2,7 @@
 #include "Core/Log.h"
 #include "Core/Profiler.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <filesystem>
 #include <ranges>
@@ -141,11 +142,12 @@ namespace Nova::Core {
                 NV_PROFILE_FRAME_MARK;
                 continue;
             }
-
-            // deltaTime
+            
+            constexpr float kMaxDeltaTime = 1.0f / 15.0f;
             uint64_t now = SDL_GetPerformanceCounter();
             float dt = (float)((now - prev) / freq);
             prev = now;
+            dt = std::min(dt, kMaxDeltaTime);
 
             if (m_Window->GetSDLRenderer()) {
                 SDL_Renderer* r = m_Window->GetSDLRenderer();
