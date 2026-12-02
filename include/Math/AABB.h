@@ -2,7 +2,6 @@
 #define AABB_H
 
 #include <cstdint>
-#include <memory>
 #include <vector>
 
 #include <glm/glm.hpp>
@@ -10,10 +9,6 @@
 #include "Api.h"
 #include "Math/Ray.h"
 #include "Math/Vertex.h"
-
-namespace Nova::Core::Renderer::RHI {
-	struct RHI_Mesh;
-}
 
 namespace Nova::Core::Math {
 
@@ -91,9 +86,6 @@ namespace Nova::Core::Math {
 
 		std::vector<AABBNode> m_Nodes;
 	};
-
-	/** Unit cube wireframe (-0.5..0.5) as a line list, for debug drawing. */
-	NV_API std::shared_ptr<Renderer::RHI::RHI_Mesh> CreateUnitAABBWireframeMesh(const glm::vec3& color = glm::vec3(0.0f, 1.0f, 0.0f));
 
 	/**
 	 * World-space AABB of a local AABB after `transform`.

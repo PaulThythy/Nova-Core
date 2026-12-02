@@ -69,6 +69,9 @@ namespace Nova::Core::Renderer::RHI {
 		static std::shared_ptr<RHI_Mesh> CreateCylinder(float radius = 0.5f, float height = 1.0f, int radialSegments = 32, int heightSegments = 1);
 		static std::shared_ptr<RHI_Mesh> CreateCapsule(float radius = 0.5f, float height = 1.0f, int radialSegments = 32, int heightSegments = 1, int hemisphereRings = 8);
 		static std::shared_ptr<RHI_Mesh> CreateTorus(float majorRadius = 0.5f, float minorRadius = 0.2f, int majorSegments = 32, int minorSegments = 16);
+		
+		/** Unit cube wireframe (-0.5..0.5) as a line list, for debug drawing. */
+		static std::shared_ptr<RHI_Mesh> CreateUnitAABBWireframe(const glm::vec3& color = glm::vec3(0.0f, 1.0f, 0.0f));
 
 		Core::Buffer m_VertexBuffer;
 		Core::Buffer m_IndexBuffer;
