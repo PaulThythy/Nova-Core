@@ -10,7 +10,7 @@ namespace Nova::Core {
     bool Window::Create(const WindowDesc& desc) {
         m_Desc = desc;
         m_GraphicsAPI = GraphicsAPI::None;
-        
+
         // Initialize SDL video/events (idempotent).
         if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
             NV_LOG_FATAL(std::string("SDL_Init failed: ") + SDL_GetError());
@@ -23,10 +23,11 @@ namespace Nova::Core {
         if (m_Desc.m_Resizable) flags |= SDL_WINDOW_RESIZABLE;
         if (m_Desc.m_Maximized) flags |= SDL_WINDOW_MAXIMIZED;
 
-        m_Window = SDL_CreateWindow(m_Desc.m_Title, m_Desc.m_Width, m_Desc.m_Height, flags);
+        m_Window = SDL_CreateWindow(m_Desc.m_Title.c_str(), m_Desc.m_Width, m_Desc.m_Height, flags);
         if (!m_Window) {
             NV_LOG_FATAL(std::string("SDL_CreateWindow failed: ") + SDL_GetError());
             Destroy();
+            SDL_Quit();
             return false;
         }
         SDL_ShowWindow(m_Window);
@@ -74,8 +75,7 @@ namespace Nova::Core {
             SDL_DestroyWindow(m_Window);
             m_Window = nullptr;
         }
-
-        SDL_Quit();
+        // SDL_Quit is process-global; Application owns that call after the window dies.
     }
 
     void Window::SetVSync(bool enabled) {
@@ -86,8 +86,9 @@ namespace Nova::Core {
     }
 
     void Window::SetTitle(const char* title) {
-        if (m_Window) SDL_SetWindowTitle(m_Window, title);
-        m_Desc.m_Title = title;
+        m_Desc.m_Title = title ? title : "";
+        if (m_Window)
+            SDL_SetWindowTitle(m_Window, m_Desc.m_Title.c_str());
     }
 
     void Window::GetWindowSize(int& w, int& h) {

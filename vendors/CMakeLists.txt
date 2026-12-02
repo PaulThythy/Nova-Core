@@ -110,6 +110,56 @@ add_subdirectory(VulkanMemoryAllocator EXCLUDE_FROM_ALL)
 add_library(stb INTERFACE)
 target_include_directories(stb INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/stb)
 
+# Assimp (static; reduced options for use as a submodule)
+set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(ASSIMP_BUILD_ASSIMP_TOOLS OFF CACHE BOOL "" FORCE)
+set(ASSIMP_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)
+set(ASSIMP_INSTALL OFF CACHE BOOL "" FORCE)
+set(ASSIMP_INJECT_DEBUG_POSTFIX OFF CACHE BOOL "" FORCE)
+set(ASSIMP_WARNINGS_AS_ERRORS OFF CACHE BOOL "" FORCE)
+set(ASSIMP_BUILD_ZLIB ON CACHE BOOL "" FORCE)
+set(_nova_assimp_build_shared_libs ${BUILD_SHARED_LIBS})
+set(BUILD_SHARED_LIBS OFF)
+add_subdirectory(assimp EXCLUDE_FROM_ALL)
+set(BUILD_SHARED_LIBS ${_nova_assimp_build_shared_libs})
+unset(_nova_assimp_build_shared_libs)
+
 if(BUILD_SHARED_LIBS)
     set_target_properties(imgui imguizmo PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    if(TARGET assimp)
+        set_property(TARGET assimp PROPERTY POSITION_INDEPENDENT_CODE ON)
+    endif()
+endif()
+
+# Tracy (client only — the profiler GUI is a separate Tracy build)
+# TRACY_ENABLE is left OFF in Tracy's own options; Nova injects it per-config below
+# so Dist builds stay free of profiling overhead under multi-config generators.
+option(NOVA_ENABLE_TRACY "Enable Tracy frame profiler (all configs except Dist)" ON)
+set(TRACY_STATIC ON CACHE BOOL "" FORCE)
+set(TRACY_ENABLE OFF CACHE BOOL "" FORCE)
+set(TRACY_ON_DEMAND ON CACHE BOOL "" FORCE)
+set(TRACY_CLIENT_PYTHON OFF CACHE BOOL "" FORCE)
+# MinGW/UCRT: Tracy's DXT1 CompressWorker thread aborts with
+# "*** stack smashing detected ***" (winpthread + GCC stack protector). Disable
+# frame-image support there; zones/plots remain available.
+if(MINGW)
+    set(TRACY_NO_FRAME_IMAGE ON CACHE BOOL "" FORCE)
+endif()
+add_subdirectory(tracy EXCLUDE_FROM_ALL)
+
+if(NOVA_ENABLE_TRACY)
+    # Per-config enablement: Tracy's own TRACY_ENABLE option is configure-time only.
+    # Generator expression keeps Dist free of profiling while Debug/Release stay instrumented.
+    target_compile_definitions(TracyClient PUBLIC
+        $<$<NOT:$<CONFIG:Dist>>:TRACY_ENABLE>
+    )
+endif()
+
+if(MINGW AND TARGET TracyClient)
+    # winpthread + -fstack-protector has produced canary failures in Tracy workers.
+    target_compile_options(TracyClient PRIVATE -fno-stack-protector)
+endif()
+
+if(BUILD_SHARED_LIBS AND TARGET TracyClient)
+    set_property(TARGET TracyClient PROPERTY POSITION_INDEPENDENT_CODE ON)
 endif()

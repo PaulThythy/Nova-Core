@@ -14,26 +14,13 @@
 
 namespace Nova::Core::Renderer::Backends::Vulkan {
 
-    VkDescriptorType ToVkDescriptorType(const RHI::RHI_BindingInfo& b) {
-        using RK = RHI::RHI_ResourceKind;
-        switch (b.m_Kind) {
-            case RK::ConstantBuffer:     return b.m_IsDynamicUniformBuffer ? VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC : VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-            case RK::StructuredBuffer:   return b.m_IsDynamicUniformBuffer ? VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC : VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
-            case RK::Texture:            return VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
-            case RK::Sampler:            return VK_DESCRIPTOR_TYPE_SAMPLER;
-            case RK::CombinedTextureSampler: return VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-            case RK::RWTexture:          return VK_DESCRIPTOR_TYPE_STORAGE_IMAGE;
-            case RK::RWStructuredBuffer: return VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
-            default:                     return VK_DESCRIPTOR_TYPE_MAX_ENUM;
-        }
-    }
-
     void MarkEngineDynamicBuffers(RHI::RHI_ProgramReflection& refl) {
         const char* dynamicNames[] = {
             RHI::EngineResourceName::SceneUniforms,
-            RHI::EngineResourceName::Model,
             RHI::EngineResourceName::Material,
             RHI::EngineResourceName::Lights,
+            RHI::EngineResourceName::Instances,
+            RHI::EngineResourceName::Materials,
         };
         for (const char* name : dynamicNames) {
             const RHI::RHI_BindingKey* key = refl.FindBindingKeyByName(name);
@@ -79,6 +66,101 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         const VkResult res = vkCreateDescriptorSetLayout(device, &info, nullptr, &outLayout);
         CheckVkResult(res);
         return (res == VK_SUCCESS);
+    }
+
+
+    /** Create set layouts, allocate descriptor sets, and build a pipeline layout from reflection.
+     *  `pushConstantStages` is used when reflection reports a non-empty push-constant block.
+     *  On failure, destroys any partially created resources written into the out parameters. */
+    bool CreatePipelineLayoutResources(
+        VkDevice device,
+        VkDescriptorPool descriptorPool,
+        const RHI::RHI_ProgramReflection& refl,
+        VkShaderStageFlags pushConstantStages,
+        std::vector<std::pair<uint32_t, VkDescriptorSetLayout>>& outSetLayouts,
+        std::vector<std::pair<uint32_t, VkDescriptorSet>>& outDescriptorSets,
+        VkPipelineLayout& outPipelineLayout)
+    {
+        auto cleanup = [&]() {
+            if (outPipelineLayout != VK_NULL_HANDLE) {
+                vkDestroyPipelineLayout(device, outPipelineLayout, nullptr);
+                outPipelineLayout = VK_NULL_HANDLE;
+            }
+            if (descriptorPool != VK_NULL_HANDLE) {
+                for (auto& [setIndex, ds] : outDescriptorSets) {
+                    (void)setIndex;
+                    if (ds != VK_NULL_HANDLE)
+                        vkFreeDescriptorSets(device, descriptorPool, 1, &ds);
+                }
+            }
+            outDescriptorSets.clear();
+            for (auto& [setIndex, layout] : outSetLayouts) {
+                (void)setIndex;
+                if (layout != VK_NULL_HANDLE)
+                    vkDestroyDescriptorSetLayout(device, layout, nullptr);
+            }
+            outSetLayouts.clear();
+        };
+
+        // Drop any leftovers from a prior attempt before rebuilding.
+        cleanup();
+
+        for (const auto& setInfo : refl.m_Sets) {
+            VkDescriptorSetLayout layout = VK_NULL_HANDLE;
+            if (CreateDescriptorSetLayoutFromReflection(device, refl, setInfo.m_Set, layout))
+                outSetLayouts.emplace_back(setInfo.m_Set, layout);
+        }
+        std::sort(outSetLayouts.begin(), outSetLayouts.end(),
+            [](const auto& a, const auto& b) { return a.first < b.first; });
+
+        if (outSetLayouts.empty()) {
+            cleanup();
+            return false;
+        }
+
+        for (const auto& [setIndex, layout] : outSetLayouts) {
+            VkDescriptorSetAllocateInfo allocSetInfo{};
+            allocSetInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+            allocSetInfo.descriptorPool = descriptorPool;
+            allocSetInfo.descriptorSetCount = 1;
+            allocSetInfo.pSetLayouts = &layout;
+            VkDescriptorSet ds = VK_NULL_HANDLE;
+            if (vkAllocateDescriptorSets(device, &allocSetInfo, &ds) != VK_SUCCESS) {
+                cleanup();
+                return false;
+            }
+            outDescriptorSets.emplace_back(setIndex, ds);
+        }
+
+        std::vector<VkDescriptorSetLayout> flatLayouts;
+        flatLayouts.reserve(outSetLayouts.size());
+        for (const auto& [setIndex, layout] : outSetLayouts) {
+            (void)setIndex;
+            flatLayouts.push_back(layout);
+        }
+
+        VkPushConstantRange pushRange{};
+        const bool hasPushConstants = refl.m_PushConstants.has_value()
+            && refl.m_PushConstants->m_SizeBytes > 0;
+        if (hasPushConstants) {
+            pushRange.stageFlags = pushConstantStages;
+            pushRange.offset = 0;
+            pushRange.size = static_cast<uint32_t>(refl.m_PushConstants->m_SizeBytes);
+        }
+
+        VkPipelineLayoutCreateInfo layoutInfo{};
+        layoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+        layoutInfo.setLayoutCount = static_cast<uint32_t>(flatLayouts.size());
+        layoutInfo.pSetLayouts = flatLayouts.data();
+        if (hasPushConstants) {
+            layoutInfo.pushConstantRangeCount = 1;
+            layoutInfo.pPushConstantRanges = &pushRange;
+        }
+        if (vkCreatePipelineLayout(device, &layoutInfo, nullptr, &outPipelineLayout) != VK_SUCCESS) {
+            cleanup();
+            return false;
+        }
+        return true;
     }
 
     bool CompileGraphicsShaders(
@@ -138,6 +220,11 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
             return false;
 
         if (!CreateDescriptorPool())
+            return false;
+
+        // Created up front (not on the first pipeline build) so the app can upload engine data,
+        // e.g. instances, before the first pass runs.
+        if (!CreateEngineBuffers())
             return false;
 
         // One entry per declared shader; pipelines are built lazily on first use.
@@ -204,22 +291,24 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
         m_Engine.m_Scene.m_Uniforms = RHI::CreateConstantBuffer<RHI::SceneUniforms>(*m_Renderer, 1, RHI::EngineResourceName::SceneUniforms);
         m_Engine.m_Scene.m_Lights = RHI::CreateStructuredBuffer<RHI::LightGPU>(*m_Renderer, RHI::MAX_LIGHTS, RHI::EngineResourceName::Lights);
-        m_Engine.m_Model = RHI::CreateConstantBuffer<RHI::ModelUniforms>(*m_Renderer, MAX_MODEL_DRAWS, RHI::EngineResourceName::Model);
         m_Engine.m_Material = RHI::CreateConstantBuffer<RHI::MaterialGPU>(*m_Renderer, MAX_MODEL_DRAWS, RHI::EngineResourceName::Material);
+        m_Engine.m_Instances = RHI::CreateStructuredBuffer<RHI::InstanceGPU>(*m_Renderer, RHI::INITIAL_INSTANCE_CAPACITY, RHI::EngineResourceName::Instances);
+        m_Engine.m_Materials = RHI::CreateStructuredBuffer<RHI::MaterialGPU>(*m_Renderer, RHI::INITIAL_MATERIAL_CAPACITY, RHI::EngineResourceName::Materials);
 
         return m_Engine.IsValid();
     }
 
     void VK_PipelineCache::DestroyEngineBuffers() {
         if (!m_Renderer) return;
+        m_Renderer->DestroyGpuBuffer(m_Engine.m_Materials);
+        m_Renderer->DestroyGpuBuffer(m_Engine.m_Instances);
         m_Renderer->DestroyGpuBuffer(m_Engine.m_Material);
-        m_Renderer->DestroyGpuBuffer(m_Engine.m_Model);
         m_Renderer->DestroyGpuBuffer(m_Engine.m_Scene.m_Lights);
         m_Renderer->DestroyGpuBuffer(m_Engine.m_Scene.m_Uniforms);
         m_Engine = RHI::RHI_EngineParameterBlock{};
     }
 
-    // Resets this frame-in-flight's per-draw ring cursor for `nova.model` / `nova.material`, so the
+    // Resets this frame-in-flight's per-draw ring cursor for `nova.material`, so the
     // first draw of the frame writes at the start of its region instead of continuing from
     // wherever the previous frame using this slot left off.
     void VK_PipelineCache::ResetFrameDynamicUBOs() {
@@ -247,21 +336,33 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
         bool anyChanged = false;
         for (auto& entry : m_Entries) {
-            if (!entry.shader || !entry.desc.m_Vertex)
-                continue;
-            if (!entry.desc.m_DepthOnly && !entry.desc.m_Fragment)
+            if (!entry.shader)
                 continue;
 
-            const auto vertTime = FileSystem::LastWriteTime(entry.desc.m_Vertex->GetPath());
-            const auto fragTime = entry.desc.m_Fragment
-                ? FileSystem::LastWriteTime(entry.desc.m_Fragment->GetPath())
-                : entry.fragWriteTime;
-            if (vertTime == entry.vertWriteTime && fragTime == entry.fragWriteTime)
-                continue;
+            if (entry.desc.IsCompute()) {
+                if (!entry.desc.m_Compute)
+                    continue;
+                const auto compTime = FileSystem::LastWriteTime(entry.desc.m_Compute->GetPath());
+                if (compTime == entry.computeWriteTime)
+                    continue;
+                entry.desc.m_Compute->Recompile();
+            } else {
+                if (!entry.desc.m_Vertex)
+                    continue;
+                if (!entry.desc.m_DepthOnly && !entry.desc.m_Fragment)
+                    continue;
 
-            entry.desc.m_Vertex->Recompile();
-            if (entry.desc.m_Fragment)
-                entry.desc.m_Fragment->Recompile();
+                const auto vertTime = FileSystem::LastWriteTime(entry.desc.m_Vertex->GetPath());
+                const auto fragTime = entry.desc.m_Fragment
+                    ? FileSystem::LastWriteTime(entry.desc.m_Fragment->GetPath())
+                    : entry.fragWriteTime;
+                if (vertTime == entry.vertWriteTime && fragTime == entry.fragWriteTime)
+                    continue;
+
+                entry.desc.m_Vertex->Recompile();
+                if (entry.desc.m_Fragment)
+                    entry.desc.m_Fragment->Recompile();
+            }
 
             PipelineEntry rebuilt{};
             rebuilt.desc = entry.desc;
@@ -290,17 +391,13 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
     void VK_PipelineCache::WriteEngineBuffersToEntry(PipelineEntry& entry) {
         if (!m_Renderer || !entry.shader) return;
         const RHI::RHI_ProgramReflection& reflForVk = entry.shader->GetReflection();
-        auto findDescriptorSet = [&](uint32_t set) -> VkDescriptorSet {
-            for (const auto& [idx, ds] : entry.descriptorSets) if (idx == set) return ds;
-            return VK_NULL_HANDLE;
-        };
         auto writeEngineBuffer = [&](const char* name, RHI::RHI_GpuBufferHandle handle) {
             const RHI::RHI_BindingInfo* info = reflForVk.FindBindingByName(name);
             VkBuffer buffer = VK_NULL_HANDLE;
             VkDeviceSize range = 0;
             if (!info || !m_Renderer->GetGpuBufferPool().GetDescriptorInfo(handle, buffer, range))
                 return;
-            VkDescriptorSet ds = findDescriptorSet(info->m_Key.m_Set);
+            VkDescriptorSet ds = ResolveDescriptorSet(entry.descriptorSets, info->m_Key.m_Set);
             if (ds == VK_NULL_HANDLE) return;
 
             VkDescriptorBufferInfo bufferInfo{};
@@ -320,21 +417,32 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         };
         writeEngineBuffer(RHI::EngineResourceName::SceneUniforms, m_Engine.m_Scene.m_Uniforms);
         writeEngineBuffer(RHI::EngineResourceName::Lights, m_Engine.m_Scene.m_Lights);
-        writeEngineBuffer(RHI::EngineResourceName::Model, m_Engine.m_Model);
         writeEngineBuffer(RHI::EngineResourceName::Material, m_Engine.m_Material);
+        writeEngineBuffer(RHI::EngineResourceName::Instances, m_Engine.m_Instances);
+        writeEngineBuffer(RHI::EngineResourceName::Materials, m_Engine.m_Materials);
+    }
+
+    void VK_PipelineCache::OnGpuBufferResized(RHI::RHI_GpuBufferHandle handle) {
+        const bool isEngineBuffer =
+            handle == m_Engine.m_Scene.m_Uniforms || handle == m_Engine.m_Scene.m_Lights
+            || handle == m_Engine.m_Material
+            || handle == m_Engine.m_Instances || handle == m_Engine.m_Materials;
+        if (!isEngineBuffer)
+            return;
+
+        for (auto& entry : m_Entries) {
+            if (entry.shader)
+                WriteEngineBuffersToEntry(entry);
+        }
     }
 
     void VK_PipelineCache::WriteShadowMapsToEntry(PipelineEntry& entry) {
         if (!m_Renderer || !entry.shader || m_ShadowMapsView == VK_NULL_HANDLE || m_ShadowSampler == VK_NULL_HANDLE)
             return;
         const RHI::RHI_ProgramReflection& refl = entry.shader->GetReflection();
-        auto findDescriptorSet = [&](uint32_t set) -> VkDescriptorSet {
-            for (const auto& [idx, ds] : entry.descriptorSets) if (idx == set) return ds;
-            return VK_NULL_HANDLE;
-        };
 
         if (const RHI::RHI_BindingInfo* info = refl.FindBindingByName(RHI::EngineResourceName::ShadowMaps)) {
-            VkDescriptorSet ds = findDescriptorSet(info->m_Key.m_Set);
+            VkDescriptorSet ds = ResolveDescriptorSet(entry.descriptorSets, info->m_Key.m_Set);
             if (ds != VK_NULL_HANDLE) {
                 VkDescriptorImageInfo imageInfo{};
                 imageInfo.imageView = m_ShadowMapsView;
@@ -350,7 +458,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
             }
         }
         if (const RHI::RHI_BindingInfo* info = refl.FindBindingByName(RHI::EngineResourceName::ShadowSampler)) {
-            VkDescriptorSet ds = findDescriptorSet(info->m_Key.m_Set);
+            VkDescriptorSet ds = ResolveDescriptorSet(entry.descriptorSets, info->m_Key.m_Set);
             if (ds != VK_NULL_HANDLE) {
                 VkDescriptorImageInfo imageInfo{};
                 imageInfo.sampler = m_ShadowSampler;
@@ -396,8 +504,78 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         entry.setLayouts.clear();
     }
 
+    bool VK_PipelineCache::BuildComputePipeline(PipelineEntry& entry) {
+        if (!m_Renderer || !entry.desc.m_Compute)
+            return false;
+
+        if (!entry.desc.m_Compute->Compile()) {
+            NV_LOG_WARN(("VK_PipelineCache: compute compile failed:\n" + entry.desc.m_Compute->GetLastLog()).c_str());
+            return false;
+        }
+
+        if (!CreateEngineBuffers())
+            return false;
+
+        VkDevice device = m_Renderer->GetDevice();
+
+        VK_ShaderModule computeModule;
+        if (!computeModule.Create(device, entry.desc.m_Compute->GetBinary()))
+            return false;
+
+        RHI::RHI_ProgramReflection reflForVk = entry.desc.m_Compute->GetReflection();
+        MarkEngineDynamicBuffers(reflForVk);
+
+        VkShaderStageFlags pushStages = VK_SHADER_STAGE_COMPUTE_BIT;
+        if (reflForVk.m_PushConstants.has_value()) {
+            pushStages = ToVkStageFlags(reflForVk.m_PushConstants->m_Stages);
+            if (pushStages == 0)
+                pushStages = VK_SHADER_STAGE_COMPUTE_BIT;
+        }
+        if (!CreatePipelineLayoutResources(
+                device, m_DescriptorPool, reflForVk, pushStages,
+                entry.setLayouts, entry.descriptorSets, entry.pipelineLayout)) {
+            computeModule.Destroy();
+            NV_LOG_WARN(("VK_PipelineCache: compute shader '" + entry.desc.m_Name
+                + "' failed to create descriptor/pipeline layout resources").c_str());
+            return false;
+        }
+
+        VkPipelineShaderStageCreateInfo stage{};
+        stage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+        stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
+        stage.module = computeModule.GetModule();
+        stage.pName = entry.desc.m_EntryPoint.empty() ? "main" : entry.desc.m_EntryPoint.c_str();
+
+        VkComputePipelineCreateInfo pipe{};
+        pipe.sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
+        pipe.stage = stage;
+        pipe.layout = entry.pipelineLayout;
+
+        if (vkCreateComputePipelines(device, m_VkPipelineCache, 1, &pipe, nullptr, &entry.pipeline) != VK_SUCCESS) {
+            DestroyEntry(entry);
+            computeModule.Destroy();
+            return false;
+        }
+
+        computeModule.Destroy();
+
+        entry.isCompute = true;
+        entry.shader = std::make_unique<VK_Shaders>();
+        entry.shader->SetPipeline(entry.pipeline, entry.pipelineLayout, VK_PIPELINE_BIND_POINT_COMPUTE);
+        entry.shader->SetEngineBuffers(m_Renderer, m_Engine, entry.descriptorSets);
+        entry.shader->SetReflection(reflForVk);
+        WriteEngineBuffersToEntry(entry);
+        WriteShadowMapsToEntry(entry);
+
+        entry.computeWriteTime = FileSystem::LastWriteTime(entry.desc.m_Compute->GetPath());
+        return true;
+    }
+
     bool VK_PipelineCache::BuildPipeline(PipelineEntry& entry) {
         if (!m_Renderer) return false;
+
+        if (entry.desc.IsCompute())
+            return BuildComputePipeline(entry);
 
         const bool depthOnly = entry.desc.m_DepthOnly;
 
@@ -578,90 +756,11 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         RHI::RHI_ProgramReflection reflForVk = RHI::MergeProgramReflections(reflParts);
         MarkEngineDynamicBuffers(reflForVk);
 
-        entry.setLayouts.clear();
-        for (const auto& setInfo : reflForVk.m_Sets) {
-            VkDescriptorSetLayout layout = VK_NULL_HANDLE;
-            if (CreateDescriptorSetLayoutFromReflection(device, reflForVk, setInfo.m_Set, layout))
-                entry.setLayouts.emplace_back(setInfo.m_Set, layout);
-        }
-        std::sort(entry.setLayouts.begin(), entry.setLayouts.end(),
-            [](const auto& a, const auto& b) { return a.first < b.first; });
-
-        if (entry.setLayouts.empty()) {
-            vertModule.Destroy();
-            fragModule.Destroy();
-            return false;
-        }
-
-        entry.descriptorSets.clear();
-        for (const auto& [setIndex, layout] : entry.setLayouts) {
-            VkDescriptorSetAllocateInfo allocSetInfo{};
-            allocSetInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
-            allocSetInfo.descriptorPool = m_DescriptorPool;
-            allocSetInfo.descriptorSetCount = 1;
-            allocSetInfo.pSetLayouts = &layout;
-            VkDescriptorSet ds = VK_NULL_HANDLE;
-            if (vkAllocateDescriptorSets(device, &allocSetInfo, &ds) != VK_SUCCESS) return false;
-            entry.descriptorSets.emplace_back(setIndex, ds);
-        }
-
-        auto findDescriptorSet = [&](uint32_t set) -> VkDescriptorSet {
-            for (const auto& [idx, ds] : entry.descriptorSets) if (idx == set) return ds;
-            return VK_NULL_HANDLE;
-        };
-        auto writeEngineBuffer = [&](const char* name, RHI::RHI_GpuBufferHandle handle) {
-            const RHI::RHI_BindingInfo* info = reflForVk.FindBindingByName(name);
-            VkBuffer buffer = VK_NULL_HANDLE;
-            VkDeviceSize range = 0;
-            if (!info || !m_Renderer->GetGpuBufferPool().GetDescriptorInfo(handle, buffer, range))
-                return;
-            VkDescriptorSet ds = findDescriptorSet(info->m_Key.m_Set);
-            if (ds == VK_NULL_HANDLE) return;
-
-            VkDescriptorBufferInfo bufferInfo{};
-            bufferInfo.buffer = buffer;
-            bufferInfo.offset = 0;
-            bufferInfo.range = range;
-
-            VkWriteDescriptorSet write{};
-            write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-            write.dstSet = ds;
-            write.dstBinding = info->m_Key.m_Binding;
-            write.dstArrayElement = 0;
-            write.descriptorCount = 1;
-            write.descriptorType = ToVkDescriptorType(*info);
-            write.pBufferInfo = &bufferInfo;
-            vkUpdateDescriptorSets(device, 1, &write, 0, nullptr);
-        };
-        writeEngineBuffer(RHI::EngineResourceName::SceneUniforms, m_Engine.m_Scene.m_Uniforms);
-        writeEngineBuffer(RHI::EngineResourceName::Lights, m_Engine.m_Scene.m_Lights);
-        writeEngineBuffer(RHI::EngineResourceName::Model, m_Engine.m_Model);
-        writeEngineBuffer(RHI::EngineResourceName::Material, m_Engine.m_Material);
-
-        std::vector<VkDescriptorSetLayout> setLayouts;
-        setLayouts.reserve(entry.setLayouts.size());
-        for (const auto& [setIndex, layout] : entry.setLayouts) setLayouts.push_back(layout);
-
-        VkPushConstantRange pushRange{};
-        const bool hasPushConstants = reflForVk.m_PushConstants.has_value()
-            && reflForVk.m_PushConstants->m_SizeBytes > 0;
-        if (hasPushConstants) {
-            pushRange.stageFlags = ToVkStageFlags(reflForVk.m_PushConstants->m_Stages);
-            if (pushRange.stageFlags == 0)
-                pushRange.stageFlags = VK_SHADER_STAGE_ALL_GRAPHICS;
-            pushRange.offset = 0;
-            pushRange.size = static_cast<uint32_t>(reflForVk.m_PushConstants->m_SizeBytes);
-        }
-
-        VkPipelineLayoutCreateInfo layoutInfo{};
-        layoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-        layoutInfo.setLayoutCount = static_cast<uint32_t>(setLayouts.size());
-        layoutInfo.pSetLayouts = setLayouts.data();
-        if (hasPushConstants) {
-            layoutInfo.pushConstantRangeCount = 1;
-            layoutInfo.pPushConstantRanges = &pushRange;
-        }
-        if (vkCreatePipelineLayout(device, &layoutInfo, nullptr, &entry.pipelineLayout) != VK_SUCCESS) {
+        // Graphics programs must advertise every graphics stage that may read push constants.
+        // Reflection sometimes omits VERTEX; Vulkan then rejects the pipeline / draws.
+        if (!CreatePipelineLayoutResources(
+                device, m_DescriptorPool, reflForVk, VK_SHADER_STAGE_ALL_GRAPHICS,
+                entry.setLayouts, entry.descriptorSets, entry.pipelineLayout)) {
             vertModule.Destroy();
             fragModule.Destroy();
             return false;
@@ -693,8 +792,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         pipe.subpass = 0;
 
         if (vkCreateGraphicsPipelines(device, m_VkPipelineCache, 1, &pipe, nullptr, &entry.pipeline) != VK_SUCCESS) {
-            vkDestroyPipelineLayout(device, entry.pipelineLayout, nullptr);
-            entry.pipelineLayout = VK_NULL_HANDLE;
+            DestroyEntry(entry);
             vertModule.Destroy();
             fragModule.Destroy();
             return false;
@@ -707,6 +805,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         entry.shader->SetPipeline(entry.pipeline, entry.pipelineLayout);
         entry.shader->SetEngineBuffers(m_Renderer, m_Engine, entry.descriptorSets);
         entry.shader->SetReflection(reflForVk);
+        WriteEngineBuffersToEntry(entry);
         WriteShadowMapsToEntry(entry);
 
         entry.vertWriteTime = FileSystem::LastWriteTime(entry.desc.m_Vertex->GetPath());

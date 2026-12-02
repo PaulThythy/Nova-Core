@@ -726,4 +726,41 @@ namespace Nova::Core::Renderer::RHI {
 
         return std::make_shared<RHI_Mesh>(std::move(vertices), std::move(indices));
     }
+
+    std::shared_ptr<RHI_Mesh> RHI_Mesh::CreateUnitAABBWireframe(const glm::vec3& color) {
+        const glm::vec3 corners[8] = {
+            { -0.5f, -0.5f, -0.5f },
+            {  0.5f, -0.5f, -0.5f },
+            {  0.5f,  0.5f, -0.5f },
+            { -0.5f,  0.5f, -0.5f },
+            { -0.5f, -0.5f,  0.5f },
+            {  0.5f, -0.5f,  0.5f },
+            {  0.5f,  0.5f,  0.5f },
+            { -0.5f,  0.5f,  0.5f },
+        };
+
+        const uint32_t edges[12][2] = {
+            { 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 0 },
+            { 4, 5 }, { 5, 6 }, { 6, 7 }, { 7, 4 },
+            { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 },
+        };
+
+        std::vector<Math::Vertex> vertices;
+        std::vector<uint32_t> lineIndices;
+        vertices.reserve(24);
+        lineIndices.reserve(24);
+
+        for (const auto& edge : edges) {
+            for (int end = 0; end < 2; ++end) {
+                Math::Vertex v{};
+                v.m_Position = corners[edge[end]];
+                v.m_Normal = glm::vec3(0.0f, 1.0f, 0.0f);
+                v.m_Color = color;
+                vertices.push_back(v);
+                lineIndices.push_back(static_cast<uint32_t>(vertices.size() - 1));
+            }
+        }
+
+        return std::make_shared<RHI_Mesh>(std::move(vertices), std::move(lineIndices));
+    }
 } // namespace Nova::Core::Renderer::RHI

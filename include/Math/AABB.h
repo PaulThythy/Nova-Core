@@ -2,7 +2,6 @@
 #define AABB_H
 
 #include <cstdint>
-#include <memory>
 #include <vector>
 
 #include <glm/glm.hpp>
@@ -10,10 +9,6 @@
 #include "Api.h"
 #include "Math/Ray.h"
 #include "Math/Vertex.h"
-
-namespace Nova::Core::Renderer::RHI {
-	struct RHI_Mesh;
-}
 
 namespace Nova::Core::Math {
 
@@ -52,8 +47,8 @@ namespace Nova::Core::Math {
 
 	class NV_API AABBTree {
 	public:
-		void Build(const std::vector<Vertex>& vertices,
-		           const std::vector<uint32_t>& indices,
+		void Build(const Vertex* vertices, uint32_t vertexCount,
+		           const uint32_t* indices, uint32_t indexCount,
 		           uint32_t maxDepth);
 
 		const std::vector<AABBNode>& GetNodes() const { return m_Nodes; }
@@ -64,8 +59,8 @@ namespace Nova::Core::Math {
 		 * Requires the same vertices/indices used to Build().
 		 */
 		bool Raycast(const Ray& ray,
-		             const std::vector<Vertex>& vertices,
-		             const std::vector<uint32_t>& indices,
+		             const Vertex* vertices, uint32_t vertexCount,
+		             const uint32_t* indices, uint32_t indexCount,
 		             AABBTreeHit& outHit,
 		             float maxDistance = 1e30f) const;
 
@@ -74,25 +69,30 @@ namespace Nova::Core::Math {
 		               std::vector<uint32_t>& triangleIndices,
 		               uint32_t depth,
 		               uint32_t maxDepth,
-		               const std::vector<Vertex>& vertices,
-		               const std::vector<uint32_t>& indices);
+		               const Vertex* vertices,
+		               const uint32_t* indices);
 
 		bool RaycastNode(int nodeIndex,
 		                 const Ray& ray,
-		                 const std::vector<Vertex>& vertices,
-		                 const std::vector<uint32_t>& indices,
+		                 const Vertex* vertices,
+		                 const uint32_t* indices,
+		                 uint32_t indexCount,
 		                 AABBTreeHit& outHit,
 		                 float& closestT) const;
 
 		static AABB ComputeBounds(const std::vector<uint32_t>& triangleIndices,
-		                          const std::vector<Vertex>& vertices,
-		                          const std::vector<uint32_t>& indices);
+		                          const Vertex* vertices,
+		                          const uint32_t* indices);
 
 		std::vector<AABBNode> m_Nodes;
 	};
 
-	/** Unit cube wireframe (-0.5..0.5) as a line list, for debug drawing. */
-	NV_API std::shared_ptr<Renderer::RHI::RHI_Mesh> CreateUnitAABBWireframeMesh(const glm::vec3& color = glm::vec3(0.0f, 1.0f, 0.0f));
+	/**
+	 * World-space AABB of a local AABB after `transform`.
+	 * Corners are transformed then re-bounded so the result stays axis-aligned
+	 * (rotation/shear grow the box; it never tilts with the object).
+	 */
+	NV_API AABB TransformAABB(const AABB& local, const glm::mat4& transform);
 
 	/** Model matrix that maps the unit wireframe cube onto `bounds`. */
 	NV_API glm::mat4 AABBToModelMatrix(const AABB& bounds);

@@ -179,23 +179,16 @@ namespace Nova::Core {
     }
 
     void ImGuiLayer::End() {
-        ImGuiIO& io = ImGui::GetIO();
-
-        int w, h;
-        m_Window.GetWindowSize(w, h);
-        io.DisplaySize = ImVec2((float)w, (float)h);
-
         ImGui::Render();
 
         if (!m_IsRendererInitialized)
             return;
 
+        ImGuiIO& io = ImGui::GetIO();
         switch (m_GraphicsAPI) {
             case GraphicsAPI::SDLRenderer: {
                 SDL_Renderer* renderer = m_Window.GetSDLRenderer();
-                SDL_SetRenderScale(renderer,
-                                   io.DisplayFramebufferScale.x,
-                                   io.DisplayFramebufferScale.y);
+                SDL_SetRenderScale(renderer, io.DisplayFramebufferScale.x, io.DisplayFramebufferScale.y);
 
                 ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
                 break;

@@ -21,6 +21,19 @@ namespace Nova::Core::Asset::Assets {
         Torus
     };
 
+    /**
+     * Stable AssetIDs for engine mesh primitives (reserved UUID range).
+     * External meshes (obj/fbx/…) get a random UUID via GenerateUUID().
+     */
+    namespace PrimitiveMeshAssetID {
+        constexpr UUID Cube     = 1;
+        constexpr UUID Sphere   = 2;
+        constexpr UUID Cylinder = 3;
+        constexpr UUID Capsule  = 4;
+        constexpr UUID Torus    = 5;
+        constexpr UUID Plane    = 6;
+    }
+
     struct NV_API MeshAssetDesc {
         // Cube
         float m_HalfExtent = 0.5f;
@@ -54,12 +67,18 @@ namespace Nova::Core::Asset::Assets {
 
     class NV_API MeshAsset final : public Asset {
     public:
+        /**
+         * `Engine://Primitives/<Name>` gets the primitive's fixed AssetID (stable across runs);
+         * any other path (meshes loaded from files) gets a random one.
+         */
         MeshAsset(std::filesystem::path path, MeshAssetDesc desc = {});
 
-        bool Load();
-        bool Reload();
+        /** Fixed AssetID of an engine primitive, kInvalidUUID for MeshPrimitive::Unknown. */
+        static UUID GetPrimitiveAssetID(MeshPrimitive primitive);
 
-        bool IsLoaded() const { return m_Loaded; }
+        bool Load() override;
+        bool Reload() override;
+        bool IsLoaded() const override { return m_Loaded; }
 
         MeshPrimitive GetPrimitive() const { return m_Primitive; }
         const MeshAssetDesc& GetDesc() const { return m_Desc; }
@@ -69,9 +88,11 @@ namespace Nova::Core::Asset::Assets {
     private:
         bool LoadFromPath();
         bool LoadPrimitive(MeshPrimitive primitive);
+        bool LoadFromFile();
 
         static bool IsEnginePrimitivePath(const std::filesystem::path& path, std::string* outName);
         static MeshPrimitive PrimitiveFromName(const std::string& name);
+        static UUID UUIDForMeshPath(const std::filesystem::path& path);
 
         MeshAssetDesc m_Desc;
         MeshPrimitive m_Primitive = MeshPrimitive::Unknown;
