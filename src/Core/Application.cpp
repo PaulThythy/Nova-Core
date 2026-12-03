@@ -58,6 +58,10 @@ namespace Nova::Core {
             NV_PROFILE_SCOPE_N("Frame");
 
             SDL_WindowID mainWindowID = SDL_GetWindowID(m_Window->GetSDLWindow());
+            // Win32 (and similar) enter a modal loop while the user drags/resizes the
+            // window; the main loop stalls and wall-clock time piles up. Drop that gap
+            // by resetting the frame clock instead of clamping dt.
+            bool discardPendingDelta = false;
 
             SDL_Event event;
             while (SDL_PollEvent(&event)) {
@@ -72,13 +76,20 @@ namespace Nova::Core {
                         }
                         break;
                     }
-                    case SDL_EVENT_WINDOW_RESIZED: {
+                    case SDL_EVENT_WINDOW_RESIZED:
+                    case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED: {
                         if (event.window.windowID == mainWindowID) {
+                            discardPendingDelta = true;
                             int w = event.window.data1;
                             int h = event.window.data2;
                             WindowResizeEvent e((uint32_t)w, (uint32_t)h);
                             m_Window->RaiseEvent(e);
                         }
+                        break;
+                    }
+                    case SDL_EVENT_WINDOW_MOVED: {
+                        if (event.window.windowID == mainWindowID)
+                            discardPendingDelta = true;
                         break;
                     }
                     case SDL_EVENT_QUIT: {
@@ -142,8 +153,10 @@ namespace Nova::Core {
                 NV_PROFILE_FRAME_MARK;
                 continue;
             }
-            
+
             uint64_t now = SDL_GetPerformanceCounter();
+            if (discardPendingDelta)
+                prev = now;
             float dt = (float)((now - prev) / freq);
             prev = now;
 
