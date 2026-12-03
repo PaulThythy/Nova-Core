@@ -12,8 +12,6 @@ struct VSIn {
     float3 a_Bitangent;
 };
 
-// v_MaterialIndex last so fragment shaders written against the old VSOut still match
-// the first locations (e.g. VertexColor.frag.slang).
 struct VSOut {
     float4 sv_position : SV_Position;
     float3 v_Normal;
