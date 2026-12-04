@@ -9,6 +9,8 @@
 
 namespace Nova::Core {
 
+    using namespace Events;
+
     Application* Application::s_Instance = nullptr;
 
     Application::Application(const Window::WindowDesc& windowDesc) : m_IsRunning(false) {

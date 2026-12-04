@@ -55,7 +55,7 @@ namespace Nova::Core::Math {
 		/** True if the AABB is at least partially inside the frustum. */
 		bool IntersectsAABB(const AABB& bounds) const {
 			const glm::vec3 center = bounds.GetCenter();
-			const glm::vec3 extents = bounds.GetExtents() * 0.5f;
+			const glm::vec3 extents = bounds.GetExtents();
 
 			for (const auto& plane : m_Planes) {
 				const glm::vec3 absNormal = glm::abs(plane.m_Normal);

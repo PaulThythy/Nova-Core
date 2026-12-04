@@ -17,8 +17,12 @@ namespace Nova::Core::Math {
 		return (m_Min + m_Max) * 0.5f;
 	}
 
-	glm::vec3 AABB::GetExtents() const {
+	glm::vec3 AABB::GetSize() const {
 		return m_Max - m_Min;
+	}
+
+	glm::vec3 AABB::GetExtents() const {
+		return (m_Max - m_Min) * 0.5f;
 	}
 
 	void AABB::Expand(const glm::vec3& point) {
@@ -251,11 +255,10 @@ namespace Nova::Core::Math {
 
 	glm::mat4 AABBToModelMatrix(const AABB& bounds) {
 		const glm::vec3 center = bounds.GetCenter();
-		glm::vec3 extent = bounds.GetExtents();
-		extent = glm::max(extent, glm::vec3(1e-4f));
+		const glm::vec3 size = glm::max(bounds.GetSize(), glm::vec3(1e-4f));
 		glm::mat4 model(1.0f);
 		model = glm::translate(model, center);
-		model = glm::scale(model, extent);
+		model = glm::scale(model, size);
 		return model;
 	}
 

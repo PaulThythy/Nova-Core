@@ -342,7 +342,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
             if (entry.desc.IsCompute()) {
                 if (!entry.desc.m_Compute)
                     continue;
-                const auto compTime = FileSystem::LastWriteTime(entry.desc.m_Compute->GetPath());
+                const auto compTime = FileSystem::LastWriteTime(entry.desc.m_Compute->GetSourceFilePath());
                 if (compTime == entry.computeWriteTime)
                     continue;
                 entry.desc.m_Compute->Recompile();
@@ -352,9 +352,9 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
                 if (!entry.desc.m_DepthOnly && !entry.desc.m_Fragment)
                     continue;
 
-                const auto vertTime = FileSystem::LastWriteTime(entry.desc.m_Vertex->GetPath());
+                const auto vertTime = FileSystem::LastWriteTime(entry.desc.m_Vertex->GetSourceFilePath());
                 const auto fragTime = entry.desc.m_Fragment
-                    ? FileSystem::LastWriteTime(entry.desc.m_Fragment->GetPath())
+                    ? FileSystem::LastWriteTime(entry.desc.m_Fragment->GetSourceFilePath())
                     : entry.fragWriteTime;
                 if (vertTime == entry.vertWriteTime && fragTime == entry.fragWriteTime)
                     continue;
@@ -567,7 +567,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         WriteEngineBuffersToEntry(entry);
         WriteShadowMapsToEntry(entry);
 
-        entry.computeWriteTime = FileSystem::LastWriteTime(entry.desc.m_Compute->GetPath());
+        entry.computeWriteTime = FileSystem::LastWriteTime(entry.desc.m_Compute->GetSourceFilePath());
         return true;
     }
 
@@ -808,9 +808,9 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         WriteEngineBuffersToEntry(entry);
         WriteShadowMapsToEntry(entry);
 
-        entry.vertWriteTime = FileSystem::LastWriteTime(entry.desc.m_Vertex->GetPath());
+        entry.vertWriteTime = FileSystem::LastWriteTime(entry.desc.m_Vertex->GetSourceFilePath());
         entry.fragWriteTime = entry.desc.m_Fragment
-            ? FileSystem::LastWriteTime(entry.desc.m_Fragment->GetPath())
+            ? FileSystem::LastWriteTime(entry.desc.m_Fragment->GetSourceFilePath())
             : entry.vertWriteTime;
         return true;
     }

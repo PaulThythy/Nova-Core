@@ -8,7 +8,7 @@
 #include <vector>
 
 #include "Api.h"
-#include "Asset/Assets/ShaderAsset.h"
+#include "Renderer/RHI/RHI_ShaderSource.h"
 #include "Renderer/RHI/RHI_ShaderUniforms.h"
 
 namespace Nova::Core::Renderer::RHI {
@@ -179,10 +179,10 @@ namespace Nova::Core::Renderer::RHI {
     struct NV_API RHI_ShaderDesc {
         std::string m_Name;
 
-        /** Compiled stage assets acquired via AssetManager (not raw filesystem paths). */
-        std::shared_ptr<Core::Asset::Assets::ShaderAsset> m_Vertex;
-        std::shared_ptr<Core::Asset::Assets::ShaderAsset> m_Fragment;
-        std::shared_ptr<Core::Asset::Assets::ShaderAsset> m_Compute;
+        /** Shader stages, typically ShaderAssets acquired via AssetManager. */
+        std::shared_ptr<IShaderSource> m_Vertex;
+        std::shared_ptr<IShaderSource> m_Fragment;
+        std::shared_ptr<IShaderSource> m_Compute;
 
         std::string m_EntryPoint = "main";
 

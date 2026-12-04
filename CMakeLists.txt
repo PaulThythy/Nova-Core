@@ -22,19 +22,22 @@ target_include_directories(Nova-Core PUBLIC ${Vulkan_INCLUDE_DIRS})
 add_subdirectory(vendors)
 
 # linking (volk charge le loader Vulkan dynamiquement — ne pas lier Vulkan::Vulkan)
-target_link_libraries(Nova-Core PUBLIC
-    volk
-    SDL3::SDL3
-    glm::glm
-    imgui
-    imguizmo
-    EnTT::EnTT
-    slang
-    VulkanMemoryAllocator
-    assimp
-    TracyClient
+# PUBLIC: types exposed by Nova-Core headers. PRIVATE: implementation details only.
+target_link_libraries(Nova-Core
+    PUBLIC
+        volk
+        SDL3::SDL3
+        glm::glm
+        imgui
+        EnTT::EnTT
+        TracyClient
+    PRIVATE
+        imguizmo
+        slang
+        VulkanMemoryAllocator
+        assimp
+        stb
 )
-target_link_libraries(Nova-Core PRIVATE stb)
 
 target_include_directories(Nova-Core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 

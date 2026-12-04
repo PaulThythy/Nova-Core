@@ -23,7 +23,7 @@ namespace Nova::Core::Asset::Assets {
 
         m_CPUTexture.reset();
 
-        const std::string pathStr = m_Path.string();
+        const std::string pathStr = GetResolvedPath().string();
         const int desiredChannels = m_Desc.m_ForceRGBA ? 4 : 0;
 
         int w = 0, h = 0, n = 0;

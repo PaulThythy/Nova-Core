@@ -7,6 +7,8 @@
 
 #include "Api.h"
 
+struct SDL_Window;
+
 namespace Nova::Core::Renderer::Backends::Vulkan {
 
     class NV_API VK_Instance {
@@ -14,15 +16,16 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         VK_Instance() = default;
         ~VK_Instance() = default;
 
-        bool Create(bool createSurface = true);
+        /** `window` is required: SDL provides the instance extensions and the surface. */
+        bool Create(SDL_Window* window, bool createSurface = true);
         void Destroy();
 
         // Initialization
-        bool CreateInstance();
+        bool CreateInstance(SDL_Window* window);
         void DestroyInstance();
 
         // Surface management
-        bool CreateSurface();
+        bool CreateSurface(SDL_Window* window);
         void DestroySurface();
 
         // Getters

@@ -62,6 +62,7 @@ namespace Nova::Core::Scene {
 			}
 		};
 
+		void CreateRoot();
 		bool IsValidEntity(entt::entity e) const;
 		bool WouldCreateCycle(entt::entity child, entt::entity newParent) const;
 

@@ -6,7 +6,6 @@
 
 #include <SDL3/SDL.h>
 
-#include "Core/Application.h"
 #include "Core/Assert.h"
 #include "Core/Log.h"
 #include "Core/Window.h"
@@ -130,9 +129,8 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 		uint32_t height = m_Desc.m_Height;
 
 		if (width == 0 || height == 0) {
-			SDL_Window* window = Nova::Core::Application::Get().GetWindow().GetSDLWindow();
 			int w = 0, h = 0;
-			SDL_GetWindowSizeInPixels(window, &w, &h);
+			SDL_GetWindowSizeInPixels(m_Desc.m_Window, &w, &h);
 			width = static_cast<uint32_t>(std::max(1, w));
 			height = static_cast<uint32_t>(std::max(1, h));
 		}
@@ -302,9 +300,8 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 	}
 
 	bool VK_Swapchain::RecreateSwapchain() {
-		SDL_Window* window = Nova::Core::Application::Get().GetWindow().GetSDLWindow();
 		int w = 0, h = 0;
-		SDL_GetWindowSizeInPixels(window, &w, &h);
+		SDL_GetWindowSizeInPixels(m_Desc.m_Window, &w, &h);
 
 		if (w <= 0 || h <= 0)
 			return false;

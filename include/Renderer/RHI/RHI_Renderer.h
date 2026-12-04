@@ -16,6 +16,8 @@
 #include "Renderer/RHI/RHI_RenderGraph.h"
 #include "Renderer/RHI/RHI_GpuBuffer.h"
 
+struct SDL_Window;
+
 namespace Nova::Core::Renderer::RHI {
 
     enum class RHI_PresentMode {
@@ -25,6 +27,8 @@ namespace Nova::Core::Renderer::RHI {
     };
 
     struct NV_API RHI_SwapchainDesc {
+        /** Target window (e.g. `Application::GetWindow().GetSDLWindow()`); required to create a surface. */
+        SDL_Window* m_Window = nullptr;
         uint32_t m_FramesInFlight = 3;
         bool m_CreateSurface = true;
         bool m_EnableSwapchain = true;
@@ -68,6 +72,7 @@ namespace Nova::Core::Renderer::RHI {
 
         virtual bool Create(const RHI_SwapchainDesc& desc) = 0;
         virtual void Destroy() = 0;
+        virtual Core::GraphicsAPI GetGraphicsAPI() const = 0;
         virtual bool Resize(int w, int h) = 0;
         virtual void Update(float dt) = 0;
 

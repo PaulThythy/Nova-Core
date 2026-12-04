@@ -3,7 +3,6 @@
 
 #include "Core/Application.h"
 #include "Core/Assert.h"
-#include "Core/Window.h"
 #include "Core/ImGuiLayer.h"
 #include "Core/Log.h"
 #include "Core/Profiler.h"
@@ -54,6 +53,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
     static VK_SwapchainDesc ToVKSwapchainDesc(const RHI::RHI_SwapchainDesc& desc) {
         VK_SwapchainDesc out{};
+        out.m_Window = desc.m_Window;
         out.m_FramesInFlight = desc.m_FramesInFlight;
         out.m_CreateSurface = desc.m_CreateSurface;
         out.m_EnableSwapchain = desc.m_EnableSwapchain;
@@ -73,7 +73,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
         const std::vector<const char*> deviceExtensions = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
 
-        if (!m_VKInstance.Create(desc.m_CreateSurface)) {
+        if (!m_VKInstance.Create(desc.m_Window, desc.m_CreateSurface)) {
             NV_LOG_ERROR("VK_Instance::Create failed");
             return false;
         }
@@ -257,8 +257,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
             return;
         }
 
-        SDL_Window* window = Nova::Core::Application::Get().GetWindow().GetSDLWindow();
-        if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)
+        if (SDL_GetWindowFlags(m_SwapchainDesc.m_Window) & SDL_WINDOW_MINIMIZED)
             return;
 
         if (m_FramebufferResized) {

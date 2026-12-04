@@ -6,7 +6,7 @@
 #include "Api.h"
 #include "Math/Camera.h"
 
-namespace Nova::Core::ECS::Components {
+namespace Nova::Core::Scene::Components {
 
     struct NV_API CameraComponent {
         std::shared_ptr<Math::Camera> m_Camera;
@@ -19,6 +19,6 @@ namespace Nova::Core::ECS::Components {
         {}
     };
 
-} // namespace Nova::Core::ECS::Components
+} // namespace Nova::Core::Scene::Components
 
 #endif // CAMERACOMPONENT_H

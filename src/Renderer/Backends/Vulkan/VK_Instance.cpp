@@ -1,7 +1,5 @@
 #include "Renderer/Backends/Vulkan/VK_Instance.h"
 
-#include "Core/Application.h"
-#include "Core/Window.h"
 #include "Core/Log.h"
 
 #include <SDL3/SDL.h>
@@ -15,8 +13,8 @@
 
 namespace Nova::Core::Renderer::Backends::Vulkan {
 
-    bool VK_Instance::Create(bool createSurface) {
-        return CreateInstance() && (!createSurface || CreateSurface());
+    bool VK_Instance::Create(SDL_Window* window, bool createSurface) {
+        return CreateInstance(window) && (!createSurface || CreateSurface(window));
     }
 
     void VK_Instance::Destroy() {
@@ -27,8 +25,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         DestroyInstance();
     }
 
-    bool VK_Instance::CreateInstance() {
-        SDL_Window* window = Nova::Core::Application::Get().GetWindow().GetSDLWindow();
+    bool VK_Instance::CreateInstance(SDL_Window* window) {
         if (!window) {
             NV_LOG_ERROR("CreateInstance failed: SDL window is null.");
             return false;
@@ -120,8 +117,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         }
     }
 
-    bool VK_Instance::CreateSurface() {
-        SDL_Window* window = Nova::Core::Application::Get().GetWindow().GetSDLWindow();
+    bool VK_Instance::CreateSurface(SDL_Window* window) {
         if (!window) {
             NV_LOG_ERROR("CreateSurface failed: SDL window is null.");
             return false;

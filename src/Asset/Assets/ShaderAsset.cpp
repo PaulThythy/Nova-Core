@@ -1,7 +1,7 @@
 #include "Asset/Assets/ShaderAsset.h"
-#include "Core/Application.h"
 #include "Core/FileSystem.h"
 #include "Core/Log.h"
+#include "Core/VirtualFileSystem.h"
 
 namespace Nova::Core::Asset::Assets {
 
@@ -12,7 +12,7 @@ namespace Nova::Core::Asset::Assets {
         : Asset(AssetType::Shader, std::move(shaderPath)),
         m_Input(std::move(compileInput))
     {
-        m_Input.m_File = m_Path;
+        m_Input.m_File = GetResolvedPath();
 
         if (m_Input.m_Stage == RHI::RHI_ShaderStage::Unknown) {
             m_Input.m_Stage = RHI::ShaderStageFromFileExtension(m_Path);
@@ -56,13 +56,11 @@ namespace Nova::Core::Asset::Assets {
     }
 
     bool ShaderAsset::Compile() {
-        GraphicsAPI api = Application::Get().GetWindow().GetGraphicsAPI();
-        return CompileInternal(api, false);
+        return CompileInternal(m_Input.m_TargetApi, false);
     }
 
     bool ShaderAsset::Recompile() {
-        GraphicsAPI api = Application::Get().GetWindow().GetGraphicsAPI();
-        return CompileInternal(api, true);
+        return CompileInternal(m_Input.m_TargetApi, true);
     }
 
     bool ShaderAsset::CompileInternal(GraphicsAPI api, bool force) {
@@ -79,14 +77,13 @@ namespace Nova::Core::Asset::Assets {
         RHI::RHI_ShaderCompileInput opts = m_Input;
         opts.m_TargetApi = api;
 
-        const std::filesystem::path engineShaderRoot = FileSystem::CurrentPath() / "Nova-Core" / "Resources" / "Engine" / "Shaders";
+        for (const auto& [name, root] : VirtualFileSystem::GetMounts()) {
+            const std::filesystem::path shaderRoot = root / "Shaders";
+            if (FileSystem::Exists(shaderRoot))
+                opts.m_IncludeDirs.push_back(shaderRoot);
+        }
 
-        const std::filesystem::path editorShaderRoot = FileSystem::CurrentPath() / "Nova-App" / "Resources" / "Editor" / "Shaders";
-
-        opts.m_IncludeDirs.push_back(engineShaderRoot);
-        opts.m_IncludeDirs.push_back(editorShaderRoot);
-
-        opts.m_File = m_Path;
+        opts.m_File = GetResolvedPath();
         opts.m_SkipCache = force;
 
         if (api == GraphicsAPI::Vulkan) {

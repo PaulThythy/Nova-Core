@@ -38,6 +38,8 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         void RenderFrame() override;
         void EndFrame() override;
 
+        Core::GraphicsAPI GetGraphicsAPI() const override { return Core::GraphicsAPI::Vulkan; }
+
         void SetRenderGraph(std::unique_ptr<RHI::IRenderGraph> graph) override;
         RHI::IRenderGraph* GetRenderGraph() const override { return m_RenderGraph.get(); }
 

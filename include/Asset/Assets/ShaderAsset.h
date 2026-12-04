@@ -5,10 +5,15 @@
 #include "Asset/Asset.h"
 #include "Core/Buffer.h"
 #include "Renderer/RHI/RHI_ShaderCompiler.h"
+#include "Renderer/RHI/RHI_ShaderSource.h"
 
 namespace Nova::Core::Asset::Assets {
 
-    class NV_API ShaderAsset final : public Asset{
+    /**
+     * Shader stage loaded from a .slang file. Compiles for `compileInput.m_TargetApi`
+     * (Vulkan by default). Include directories: the `Shaders/` folder of every mounted root.
+     */
+    class NV_API ShaderAsset final : public Asset, public Renderer::RHI::IShaderSource {
     public:
         ShaderAsset(std::filesystem::path shaderPath,
             Nova::Core::Renderer::RHI::RHI_ShaderCompileInput compileInput = {});
@@ -17,25 +22,24 @@ namespace Nova::Core::Asset::Assets {
         bool Reload() override { return Recompile(); }
         bool IsLoaded() const override { return m_CompiledVulkan; }
 
-        bool Compile();
+        bool Compile() override;
         /** Force recompilation, useful for hot reload workflows. */
-        bool Recompile();
+        bool Recompile() override;
 
         // Accessors populated after compilation.
-        const Nova::Core::Buffer& GetBinary() const;
-        Nova::Core::Renderer::RHI::RHI_ShaderBinaryFormat GetBinaryFormat() const;
+        const Nova::Core::Buffer& GetBinary() const override;
+        Nova::Core::Renderer::RHI::RHI_ShaderBinaryFormat GetBinaryFormat() const override;
         // Source .slang conservé après compilation (débogage).
-        const std::string& GetSource() const;
-        const std::string& GetLastLog() const { return m_LastLog; }
+        const std::string& GetSource() const override;
+        const std::string& GetLastLog() const override { return m_LastLog; }
+        const Nova::Core::Renderer::RHI::RHI_ProgramReflection& GetReflection() const override;
+        Nova::Core::Renderer::RHI::RHI_ShaderStage GetStage() const override { return m_Input.m_Stage; }
+        std::filesystem::path GetSourceFilePath() const override { return GetResolvedPath(); }
 
         const Nova::Core::Buffer& GetBinary(Nova::Core::GraphicsAPI api) const;
         Nova::Core::Renderer::RHI::RHI_ShaderBinaryFormat GetBinaryFormat(Nova::Core::GraphicsAPI api) const;
         const std::string& GetSource(Nova::Core::GraphicsAPI api) const;
-
-        const Nova::Core::Renderer::RHI::RHI_ProgramReflection& GetReflection() const;
         const Nova::Core::Renderer::RHI::RHI_ProgramReflection& GetReflection(Nova::Core::GraphicsAPI api) const;
-
-        Nova::Core::Renderer::RHI::RHI_ShaderStage GetStage() const { return m_Input.m_Stage; }
 
     private:
         bool CompileInternal(Nova::Core::GraphicsAPI api, bool force);

@@ -6,8 +6,6 @@
 #include "Api.h"
 #include "Events/Event.h"
 
-using namespace Nova::Core::Events;
-
 namespace Nova::Core {
 
     class NV_API Layer {
@@ -21,7 +19,7 @@ namespace Nova::Core {
         virtual void OnResume() {}
         virtual void OnImGuiRender() {}
 
-        virtual void OnEvent(Event& event) {}
+        virtual void OnEvent(Events::Event& event) {}
         virtual void OnUpdate(float deltaTime) {}
         virtual void OnBegin() {}
         virtual void OnRender() {}

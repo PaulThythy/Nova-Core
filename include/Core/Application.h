@@ -63,15 +63,15 @@ namespace Nova::Core {
         void InitWindow(const Window::WindowDesc& windowDesc);
         void DestroyWindow();
 
-        bool OnWindowClose(WindowClosedEvent& e);
-        bool OnWindowResize(WindowResizeEvent& e);
+        bool OnWindowClose(Events::WindowClosedEvent& e);
+        bool OnWindowResize(Events::WindowResizeEvent& e);
 
         Window* m_Window = nullptr;
         ImGuiLayer* m_ImGuiLayer = nullptr;
         LayerStack m_LayerStack;
     };
 
-    // To be defined in the CLIENT (Nova-App).
+    // Defined by each executable (Nova-Editor, Nova-Runtime, samples); called by EntryPoint.h.
     Application* CreateApplication(ApplicationCommandLineArgs args);
 
 } // namespace Nova::Core

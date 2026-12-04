@@ -6,7 +6,7 @@
 #include "Api.h"
 #include "Math/Light.h"
 
-namespace Nova::Core::ECS::Components {
+namespace Nova::Core::Scene::Components {
 
     struct NV_API LightComponent {
         std::shared_ptr<Math::Light> m_Light;
@@ -16,6 +16,6 @@ namespace Nova::Core::ECS::Components {
         LightComponent(const std::shared_ptr<Math::Light>& light) : m_Light(light) {}
     };
 
-} // namespace Nova::Core::ECS::Components
+} // namespace Nova::Core::Scene::Components
 
 #endif // LIGHTCOMPONENT_H

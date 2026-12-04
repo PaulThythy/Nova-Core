@@ -124,7 +124,7 @@ namespace Nova::Core::Asset::Assets {
             aiProcess_FlipUVs |
             aiProcess_FlipWindingOrder;
 
-        const aiScene* scene = importer.ReadFile(m_Path.string(), flags);
+        const aiScene* scene = importer.ReadFile(GetResolvedPath().string(), flags);
         if (!scene || !scene->mRootNode || (scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE) || scene->mNumMeshes == 0) {
             const char* err = importer.GetErrorString();
             NV_LOG_WARN(("MeshAsset Assimp failed for '" + m_Path.generic_string() + "': " +

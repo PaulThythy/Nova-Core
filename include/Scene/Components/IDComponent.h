@@ -4,7 +4,7 @@
 #include "Api.h"
 #include "Core/UUID.h"
 
-namespace Nova::Core::ECS::Components {
+namespace Nova::Core::Scene::Components {
 
 	struct NV_API IDComponent {
 		UUID m_ID = 0;
@@ -12,6 +12,6 @@ namespace Nova::Core::ECS::Components {
 		IDComponent() = default;
 		IDComponent(UUID id) : m_ID(id) {}
 	};
-} // namespace Nova::Core::ECS::Components
+} // namespace Nova::Core::Scene::Components
 
 #endif // IDCOMPONENT_H

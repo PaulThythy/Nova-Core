@@ -5,6 +5,7 @@
 
 #include "Api.h"
 #include "Core/UUID.h"
+#include "Core/VirtualFileSystem.h"
 
 namespace Nova::Core::Asset {
 
@@ -32,7 +33,10 @@ namespace Nova::Core::Asset {
 
 		UUID GetUUID() const { return m_UUID; }
 		AssetType GetType() const { return m_Type; }
+		/** Asset identity: a virtual path (`Engine://...`) or an absolute filesystem path. */
 		const std::filesystem::path& GetPath() const { return m_Path; }
+		/** Filesystem location of the asset source (mounts resolved). */
+		std::filesystem::path GetResolvedPath() const { return VirtualFileSystem::Resolve(m_Path); }
 
 		/** Load or compile asset data into memory (idempotent if already ready). */
 		virtual bool Load() = 0;

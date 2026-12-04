@@ -8,20 +8,21 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/quaternion.hpp>
 
-#include "ECS/Components/IDComponent.h"
-#include "ECS/Components/NameComponent.h"
-#include "ECS/Components/TransformComponent.h"
+#include "Scene/Components/IDComponent.h"
+#include "Scene/Components/NameComponent.h"
+#include "Scene/Components/TransformComponent.h"
 #include "Math/Transform.h"
 
 namespace Nova::Core::Scene {
 
 	Scene::Scene(const std::string& sceneName) {
 		m_Name = sceneName;
+		CreateRoot();
+	}
 
+	void Scene::CreateRoot() {
 		m_Root = m_Registry.create();
-
-		m_Registry.emplace<ECS::Components::NameComponent>(m_Root, m_Name);
-
+		m_Registry.emplace<Components::NameComponent>(m_Root, m_Name);
 		m_Nodes.emplace(m_Root, Node{ entt::null, {} });
 	}
 
@@ -31,10 +32,8 @@ namespace Nova::Core::Scene {
 		m_Nodes.clear();
 		m_MainCamera = entt::null;
 
-		// Recreate the root entity.
-		//m_Root = m_Registry.create();
-		//m_Registry.emplace<ECS::Components::NameComponent>(m_Root, "Root");
-		//m_Nodes.emplace(m_Root, Node{ entt::null, {} });
+		// The hierarchy always needs a root: every new entity is attached to it.
+		CreateRoot();
 	}
 
 	entt::entity Scene::CreateEntity(const std::string& name) {
@@ -44,8 +43,8 @@ namespace Nova::Core::Scene {
 
 	entt::entity Scene::CreateEntity(UUID id, const std::string& name) {
 		entt::entity entity = m_Registry.create();
-		m_Registry.emplace<ECS::Components::IDComponent>(entity, id);
-		m_Registry.emplace<ECS::Components::NameComponent>(entity, name.empty() ? "Entity" : name);
+		m_Registry.emplace<Components::IDComponent>(entity, id);
+		m_Registry.emplace<Components::NameComponent>(entity, name.empty() ? "Entity" : name);
 
 		m_EntityMap[id] = entity;
 
@@ -72,7 +71,7 @@ namespace Nova::Core::Scene {
 		DetachFromParent(entity);
 		m_Nodes.erase(entity);
 
-		if (auto* id = m_Registry.try_get<ECS::Components::IDComponent>(entity)) {
+		if (auto* id = m_Registry.try_get<Components::IDComponent>(entity)) {
 			m_EntityMap.erase(id->m_ID);
 		}
 
@@ -173,7 +172,7 @@ namespace Nova::Core::Scene {
 			return true;
 
 		// Keep world pose stable across reparent (children keep their local offsets).
-		const bool hasTransform = m_Registry.all_of<ECS::Components::TransformComponent>(child);
+		const bool hasTransform = m_Registry.all_of<Components::TransformComponent>(child);
 		const glm::mat4 world = hasTransform ? GetWorldTransform(child) : glm::mat4(1.0f);
 
 		DetachFromParent(child);
@@ -214,14 +213,14 @@ namespace Nova::Core::Scene {
 
 		glm::mat4 world{ 1.0f };
 		for (auto it = chain.rbegin(); it != chain.rend(); ++it) {
-			if (const auto* tc = m_Registry.try_get<ECS::Components::TransformComponent>(*it))
+			if (const auto* tc = m_Registry.try_get<Components::TransformComponent>(*it))
 				world *= tc->GetTransform();
 		}
 		return world;
 	}
 
 	void Scene::SetWorldTransform(entt::entity entity, const glm::mat4& worldMatrix) {
-		auto* tc = m_Registry.try_get<ECS::Components::TransformComponent>(entity);
+		auto* tc = m_Registry.try_get<Components::TransformComponent>(entity);
 		if (!tc)
 			return;
 

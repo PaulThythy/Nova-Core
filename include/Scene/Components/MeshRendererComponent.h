@@ -4,7 +4,7 @@
 #include "Api.h"
 #include "Renderer/RHI/RHI_ShaderUniforms.h"
 
-namespace Nova::Core::ECS::Components {
+namespace Nova::Core::Scene::Components {
 
 	/** GPU draw data. Mesh geometry comes from MeshComponent on the same entity. */
 	struct NV_API MeshRendererComponent {
@@ -16,6 +16,6 @@ namespace Nova::Core::ECS::Components {
 			: m_Material(material) {}
 	};
 
-} // namespace Nova::Core::ECS::Components
+} // namespace Nova::Core::Scene::Components
 
 #endif // MESHRENDERERCOMPONENT_H

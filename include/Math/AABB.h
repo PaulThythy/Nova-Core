@@ -20,6 +20,9 @@ namespace Nova::Core::Math {
 		AABB(const glm::vec3& min, const glm::vec3& max);
 
 		glm::vec3 GetCenter() const;
+		/** Full edge lengths (max - min). */
+		glm::vec3 GetSize() const;
+		/** Half edge lengths. */
 		glm::vec3 GetExtents() const;
 		void Expand(const glm::vec3& point);
 		void Merge(const AABB& other);

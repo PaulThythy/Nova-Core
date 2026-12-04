@@ -7,7 +7,7 @@
 #include "Asset/Assets/MeshAsset.h"
 #include "Math/AABB.h"
 
-namespace Nova::Core::ECS::Components {
+namespace Nova::Core::Scene::Components {
 
 	struct NV_API MeshComponent {
 		Asset::AssetHandle<Asset::Assets::MeshAsset> m_Mesh;
@@ -40,6 +40,6 @@ namespace Nova::Core::ECS::Components {
 		}
 	};
 
-} // namespace Nova::Core::ECS::Components
+} // namespace Nova::Core::Scene::Components
 
 #endif // MESHCOMPONENT_H

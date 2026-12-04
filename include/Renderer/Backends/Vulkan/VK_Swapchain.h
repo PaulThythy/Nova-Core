@@ -9,6 +9,8 @@
 #include "Api.h"
 #include "Renderer/Backends/Vulkan/VK_MemoryAllocator.h"
 
+struct SDL_Window;
+
 namespace Nova::Core::Renderer::Backends::Vulkan {
 
 	enum class VK_PresentMode {
@@ -18,6 +20,8 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 	};
 
 	struct NV_API VK_SwapchainDesc {
+		/** Window the surface is created for (required when m_CreateSurface is true). */
+		SDL_Window* m_Window = nullptr;
 		uint32_t m_FramesInFlight = 3;
 		bool m_CreateSurface = true;
 		bool m_EnableSwapchain = true;
