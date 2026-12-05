@@ -7,8 +7,18 @@
 #include <mutex>
 #include <optional>
 #include <sstream>
+#include <vector>
 
-#include <SDL3/SDL.h>
+#if defined(_WIN32)
+#  ifndef NOMINMAX
+#    define NOMINMAX
+#  endif
+#  include <windows.h>
+#elif defined(__APPLE__)
+#  include <mach-o/dyld.h>
+#elif defined(__linux__)
+#  include <unistd.h>
+#endif
 
 namespace Nova::Core {
 
@@ -91,13 +101,42 @@ namespace Nova::Core {
     }
 
     std::filesystem::path FileSystem::ExecutableDirectory() {
-        static const std::filesystem::path s_Dir = [] {
-            const char* base = SDL_GetBasePath();
-            if (!base)
-                return CurrentPath();
-            std::filesystem::path dir(base);
-            SDL_free(const_cast<char*>(base));
-            return dir.lexically_normal();
+        // Resolved once via OS APIs (not SDL). SDL3's SDL_GetBasePath() returns a
+        // cached string that must NOT be SDL_free'd — freeing it corrupts the heap
+        // and shows up later as abort/SIGSEGV during shutdown.
+        static const std::filesystem::path s_Dir = []() -> std::filesystem::path {
+#if defined(_WIN32)
+            std::vector<wchar_t> buf(MAX_PATH);
+            for (;;) {
+                const DWORD n = GetModuleFileNameW(nullptr, buf.data(), static_cast<DWORD>(buf.size()));
+                if (n == 0)
+                    break;
+                if (n < buf.size())
+                    return std::filesystem::path(buf.data()).parent_path().lexically_normal();
+                buf.resize(buf.size() * 2);
+            }
+#elif defined(__APPLE__)
+            uint32_t size = 0;
+            _NSGetExecutablePath(nullptr, &size);
+            if (size > 0) {
+                std::vector<char> buf(size);
+                if (_NSGetExecutablePath(buf.data(), &size) == 0)
+                    return std::filesystem::path(buf.data()).parent_path().lexically_normal();
+            }
+#elif defined(__linux__)
+            std::vector<char> buf(1024);
+            for (;;) {
+                const ssize_t n = ::readlink("/proc/self/exe", buf.data(), buf.size());
+                if (n < 0)
+                    break;
+                if (static_cast<size_t>(n) < buf.size()) {
+                    buf[static_cast<size_t>(n)] = '\0';
+                    return std::filesystem::path(buf.data()).parent_path().lexically_normal();
+                }
+                buf.resize(buf.size() * 2);
+            }
+#endif
+            return CurrentPath();
         }();
         return s_Dir;
     }
