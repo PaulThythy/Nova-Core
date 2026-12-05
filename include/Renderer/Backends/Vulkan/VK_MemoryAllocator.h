@@ -1,6 +1,5 @@
-#ifndef VK_MEMORY_ALLOCATOR_H
-#define VK_MEMORY_ALLOCATOR_H
-
+#ifndef VK_MEMORYALLOCATOR_H
+#define VK_MEMORYALLOCATOR_H
 #include <volk.h>
 #include <cstdint>
 
@@ -67,4 +66,4 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
 } // namespace Nova::Core::Renderer::Backends::Vulkan
 
-#endif // VK_MEMORY_ALLOCATOR_H
+#endif // VK_MEMORYALLOCATOR_H

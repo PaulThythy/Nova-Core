@@ -1,6 +1,5 @@
-#ifndef WINDOWEVENTS_H
-#define WINDOWEVENTS_H
-
+#ifndef APPLICATIONEVENTS_H
+#define APPLICATIONEVENTS_H
 //from : https://github.com/TheCherno/Hazel/blob/master/Hazel/src/Hazel/Events/ApplicationEvent.h
 
 #include <cstdint>
@@ -84,4 +83,4 @@ namespace Nova::Core::Events {
 
 } // namespace Nova::Core::Events
 
-#endif // WINDOWEVENTS_H
+#endif // APPLICATIONEVENTS_H

@@ -1,6 +1,5 @@
-#ifndef VK_VALIDATION_LAYERS_H
-#define VK_VALIDATION_LAYERS_H
-
+#ifndef VK_VALIDATIONLAYERS_H
+#define VK_VALIDATIONLAYERS_H
 #include <volk.h>
 #include <string>
 #include <vector>
@@ -44,4 +43,4 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
 } // namespace Nova::Core::Renderer::Backends::Vulkan
 
-#endif // VK_VALIDATION_LAYERS_H
+#endif // VK_VALIDATIONLAYERS_H

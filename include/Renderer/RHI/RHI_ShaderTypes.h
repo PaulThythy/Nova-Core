@@ -1,7 +1,6 @@
 // Shared shader types used across compiler, reflection, and backends.
-#ifndef RHI_SHADER_TYPES_H
-#define RHI_SHADER_TYPES_H
-
+#ifndef RHI_SHADERTYPES_H
+#define RHI_SHADERTYPES_H
 #include <cstdint>
 
 #include "Api.h"
@@ -55,4 +54,4 @@ namespace Nova::Core::Renderer::RHI {
 
 } // namespace Nova::Core::Renderer::RHI
 
-#endif // RHI_SHADER_TYPES_H
+#endif // RHI_SHADERTYPES_H

@@ -1,6 +1,5 @@
-#ifndef VK_GPU_BUFFER_POOL_H
-#define VK_GPU_BUFFER_POOL_H
-
+#ifndef VK_GPUBUFFERPOOL_H
+#define VK_GPUBUFFERPOOL_H
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -100,4 +99,4 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
 } // namespace Nova::Core::Renderer::Backends::Vulkan
 
-#endif // VK_GPU_BUFFER_POOL_H
+#endif // VK_GPUBUFFERPOOL_H

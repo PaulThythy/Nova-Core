@@ -1,6 +1,5 @@
-#ifndef RHI_SHADER_UNIFORMS_H
-#define RHI_SHADER_UNIFORMS_H
-
+#ifndef RHI_SHADERUNIFORMS_H
+#define RHI_SHADERUNIFORMS_H
 /**
  * CPU mirrors of engine shader types (NovaUniforms.slang).
  *
@@ -245,4 +244,4 @@ namespace Nova::Core::Renderer::RHI {
 
 } // namespace Nova::Core::Renderer::RHI
 
-#endif // RHI_SHADER_UNIFORMS_H
+#endif // RHI_SHADERUNIFORMS_H

@@ -1,6 +1,5 @@
-#ifndef RHI_GPU_BUFFER_H
-#define RHI_GPU_BUFFER_H
-
+#ifndef RHI_GPUBUFFER_H
+#define RHI_GPUBUFFER_H
 #include <cstddef>
 #include <cstdint>
 
@@ -41,4 +40,4 @@ namespace Nova::Core::Renderer::RHI {
 
 } // namespace Nova::Core::Renderer::RHI
 
-#endif // RHI_GPU_BUFFER_H
+#endif // RHI_GPUBUFFER_H

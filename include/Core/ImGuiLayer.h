@@ -1,6 +1,5 @@
-#ifndef IMGUI_LAYER_H
-#define IMGUI_LAYER_H
-
+#ifndef IMGUILAYER_H
+#define IMGUILAYER_H
 #include <SDL3/SDL.h>
 #include <functional>
 
@@ -73,4 +72,4 @@ namespace Nova::Core {
 
 } // namespace Nova::Core
 
-#endif // IMGUI_LAYER_H
+#endif // IMGUILAYER_H

@@ -1,6 +1,5 @@
-#ifndef ENTRY_POINT_H
-#define ENTRY_POINT_H
-
+#ifndef ENTRYPOINT_H
+#define ENTRYPOINT_H
 #include "Core/Application.h"
 #include "Core/Platform.h"
 
@@ -44,4 +43,4 @@ int main(int argc, char** argv)
 
 #endif // NOVA_WINDOWS || NOVA_LINUX
 
-#endif // ENTRY_POINT_H
+#endif // ENTRYPOINT_H
