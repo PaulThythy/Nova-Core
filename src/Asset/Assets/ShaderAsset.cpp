@@ -1,7 +1,6 @@
 #include "Asset/Assets/ShaderAsset.h"
 #include "Core/FileSystem.h"
 #include "Core/Log.h"
-#include "Core/VirtualFileSystem.h"
 
 namespace Nova::Core::Asset::Assets {
 
@@ -77,7 +76,7 @@ namespace Nova::Core::Asset::Assets {
         RHI::RHI_ShaderCompileInput opts = m_Input;
         opts.m_TargetApi = api;
 
-        for (const auto& [name, root] : VirtualFileSystem::GetMounts()) {
+        for (const auto& [name, root] : FileSystem::GetMounts()) {
             const std::filesystem::path shaderRoot = root / "Shaders";
             if (FileSystem::Exists(shaderRoot))
                 opts.m_IncludeDirs.push_back(shaderRoot);

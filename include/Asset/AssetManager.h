@@ -17,7 +17,6 @@
 #include "Core/Assert.h"
 #include "Core/FileSystem.h"
 #include "Core/UUID.h"
-#include "Core/VirtualFileSystem.h"
 
 namespace Nova::Core::Asset {
 
@@ -95,11 +94,11 @@ namespace Nova::Core::Asset {
 	private:
 		/**
 		 * Virtual paths (`Engine://...`, `Editor://...`) stay virtual so the asset identity does not
-		 * depend on where the executable runs; assets resolve them through VirtualFileSystem on load.
+		 * depend on where the executable runs; assets resolve them through FileSystem on load.
 		 */
 		static std::filesystem::path NormalizePath(const std::filesystem::path& p) {
-			if (VirtualFileSystem::IsVirtualPath(p))
-				return VirtualFileSystem::Normalize(p);
+			if (FileSystem::IsVirtualPath(p))
+				return FileSystem::Normalize(p);
 			return FileSystem::Absolute(p).lexically_normal();
 		}
 
