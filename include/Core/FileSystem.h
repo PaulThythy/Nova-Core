@@ -28,6 +28,8 @@ namespace Nova::Core {
         static bool Exists(const std::filesystem::path& path);
 
         static std::filesystem::path CurrentPath();
+        /** Directory containing the running executable (stable; independent of the working directory). */
+        static std::filesystem::path ExecutableDirectory();
         static std::filesystem::path Absolute(const std::filesystem::path& path);
 
         static bool CreateDirectories(const std::filesystem::path& path);

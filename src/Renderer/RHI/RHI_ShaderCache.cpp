@@ -184,7 +184,7 @@ namespace Nova::Core::Renderer::RHI {
     }
 
     std::filesystem::path RHI_ShaderCache::GetCacheDirectory() {
-        auto dir = FileSystem::CurrentPath() / "Cache" / "Shaders";
+        auto dir = FileSystem::ExecutableDirectory() / "Cache" / "Shaders";
         FileSystem::CreateDirectories(dir);
         return dir;
     }

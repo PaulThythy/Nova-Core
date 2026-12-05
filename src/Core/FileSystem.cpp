@@ -8,6 +8,8 @@
 #include <optional>
 #include <sstream>
 
+#include <SDL3/SDL.h>
+
 namespace Nova::Core {
 
     namespace {
@@ -86,6 +88,18 @@ namespace Nova::Core {
         std::error_code ec;
         auto path = std::filesystem::current_path(ec);
         return ec ? std::filesystem::path{} : path;
+    }
+
+    std::filesystem::path FileSystem::ExecutableDirectory() {
+        static const std::filesystem::path s_Dir = [] {
+            const char* base = SDL_GetBasePath();
+            if (!base)
+                return CurrentPath();
+            std::filesystem::path dir(base);
+            SDL_free(const_cast<char*>(base));
+            return dir.lexically_normal();
+        }();
+        return s_Dir;
     }
 
     std::filesystem::path FileSystem::Absolute(const std::filesystem::path& path) {
