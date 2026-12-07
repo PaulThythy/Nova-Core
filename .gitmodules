@@ -33,3 +33,6 @@
 [submodule "vendors/tracy"]
 	path = vendors/tracy
 	url = https://github.com/wolfpld/tracy.git
+[submodule "vendors/doctest"]
+	path = vendors/doctest
+	url = https://github.com/doctest/doctest.git
