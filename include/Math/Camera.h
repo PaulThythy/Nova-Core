@@ -8,7 +8,7 @@
 
 namespace Nova::Core::Math {
 
-    struct NV_API Camera {
+    struct NOVA_API Camera {
         Camera() = default;
 
         Camera(const glm::vec3& lookFrom, const glm::vec3& lookAt, const glm::vec3& up, 

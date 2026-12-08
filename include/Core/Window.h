@@ -17,9 +17,9 @@ namespace Nova::Core::Events {
 
 namespace Nova::Core {
     
-    class NV_API Window {
+    class NOVA_API Window {
     public:
-        struct NV_API WindowDesc {
+        struct NOVA_API WindowDesc {
             std::string m_Title = "Nova Engine";
             int m_Width         = 1280;
             int m_Height        = 720;

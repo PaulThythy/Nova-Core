@@ -10,7 +10,7 @@ namespace Nova::Core::Renderer::RHI {
      * Compiles declared render-graph data into an execution-ready form:
      * validation + topological sort of pass dependencies.
      */
-    class NV_API RHI_RenderGraphCompiler {
+    class NOVA_API RHI_RenderGraphCompiler {
     public:
         /**
          * Consume declared data and produce a compiled graph.

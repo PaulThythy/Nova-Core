@@ -29,23 +29,23 @@ namespace Nova::Core {
 
 } // namespace Nova::Core
 
-#ifdef NV_ENABLE_ASSERTS
-    #define NV_ASSERT(condition) \
+#ifdef NOVA_ENABLE_ASSERTS
+    #define NOVA_ASSERT(condition) \
         do { \
             if (!(condition)) { \
                 Nova::Core::HandleAssertFailure(#condition, {}, __FILE__, __LINE__); \
             } \
         } while (0)
 
-    #define NV_ASSERT_MSG(condition, message) \
+    #define NOVA_ASSERT_MSG(condition, message) \
         do { \
             if (!(condition)) { \
                 Nova::Core::HandleAssertFailure(#condition, (message), __FILE__, __LINE__); \
             } \
         } while (0)
 #else
-    #define NV_ASSERT(condition) do { (void)sizeof(condition); } while (0)
-    #define NV_ASSERT_MSG(condition, message) do { (void)sizeof(condition); (void)sizeof(message); } while (0)
+    #define NOVA_ASSERT(condition) do { (void)sizeof(condition); } while (0)
+    #define NOVA_ASSERT_MSG(condition, message) do { (void)sizeof(condition); (void)sizeof(message); } while (0)
 #endif
 
 #endif // ASSERT_H

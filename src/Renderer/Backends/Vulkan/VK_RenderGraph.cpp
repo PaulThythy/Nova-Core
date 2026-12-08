@@ -24,7 +24,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         m_Renderer = &renderer;
 
         if (m_Passes.empty()) {
-            NV_LOG_ERROR("VK_RenderGraph::Create - empty render graph");
+            NOVA_LOG_ERROR("VK_RenderGraph::Create - empty render graph");
             return false;
         }
 
@@ -45,23 +45,23 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         // Depth format comes from swapchain render targets (created with the renderer).
         const VkFormat depthFormat = renderer.GetSwapchain().GetDepthFormat();
         if (depthFormat == VK_FORMAT_UNDEFINED) {
-            NV_LOG_ERROR("VK_RenderGraph::Create - swapchain depth format is undefined");
+            NOVA_LOG_ERROR("VK_RenderGraph::Create - swapchain depth format is undefined");
             return false;
         }
         m_DepthFormat = depthFormat;
 
         if (!m_PipelineCache.Create(renderer, m_Data.m_Shaders, sceneColorFormat, depthFormat)) {
-            NV_LOG_ERROR("VK_RenderGraph::Create - failed to create pipeline cache");
+            NOVA_LOG_ERROR("VK_RenderGraph::Create - failed to create pipeline cache");
             return false;
         }
 
         if (!InitPresentationResources()) {
-            NV_LOG_ERROR("VK_RenderGraph::Create - failed to init presentation resources");
+            NOVA_LOG_ERROR("VK_RenderGraph::Create - failed to init presentation resources");
             return false;
         }
 
         if (!CreateTransientResources()) {
-            NV_LOG_ERROR("VK_RenderGraph::Create - failed to create transient resources");
+            NOVA_LOG_ERROR("VK_RenderGraph::Create - failed to create transient resources");
             Destroy();
             return false;
         }

@@ -2,20 +2,20 @@
 #define API_H
 
 #if defined(_WIN32) || defined(__CYGWIN__)
-    #if defined(NV_BUILD_SHARED)
-        #if defined(NV_CORE_EXPORTS)
-            #define NV_API __declspec(dllexport)
+    #if defined(NOVA_BUILD_SHARED)
+        #if defined(NOVA_CORE_EXPORTS)
+            #define NOVA_API __declspec(dllexport)
         #else
-            #define NV_API __declspec(dllimport)
+            #define NOVA_API __declspec(dllimport)
         #endif
     #else
-        #define NV_API
+        #define NOVA_API
     #endif
 #else
-    #if defined(NV_BUILD_SHARED)
-        #define NV_API __attribute__((visibility("default")))
+    #if defined(NOVA_BUILD_SHARED)
+        #define NOVA_API __attribute__((visibility("default")))
     #else
-        #define NV_API
+        #define NOVA_API
     #endif
 #endif
 

@@ -20,7 +20,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         Release();
 
         if (m_Allocator == nullptr || !m_Allocator->IsValid() || m_Device == VK_NULL_HANDLE) {
-            NV_LOG_ERROR("VK_Mesh::Upload - memory allocator not initialized. Call Init() first.");
+            NOVA_LOG_ERROR("VK_Mesh::Upload - memory allocator not initialized. Call Init() first.");
             return;
         }
 
@@ -34,14 +34,14 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
             VK_BufferAllocation staging;
             if (!m_Allocator->CreateBuffer(size, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MemoryLocation::CpuReadWrite, staging)) {
-                NV_LOG_ERROR("VK_Mesh::Upload - failed to create vertex staging buffer");
+                NOVA_LOG_ERROR("VK_Mesh::Upload - failed to create vertex staging buffer");
                 return;
             }
 
             m_Allocator->WriteToBuffer(staging, 0, size, vertices.Data);
 
             if (!m_Allocator->CreateBuffer(size, VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MemoryLocation::GpuOnly, m_GpuVertexBuffer)) {
-                NV_LOG_ERROR("VK_Mesh::Upload - failed to create device-local vertex buffer");
+                NOVA_LOG_ERROR("VK_Mesh::Upload - failed to create device-local vertex buffer");
                 m_Allocator->DestroyBuffer(staging);
                 return;
             }
@@ -56,14 +56,14 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
             VK_BufferAllocation staging;
             if (!m_Allocator->CreateBuffer(size, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MemoryLocation::CpuReadWrite, staging)) {
-                NV_LOG_ERROR("VK_Mesh::Upload - failed to create index staging buffer");
+                NOVA_LOG_ERROR("VK_Mesh::Upload - failed to create index staging buffer");
                 return;
             }
 
             m_Allocator->WriteToBuffer(staging, 0, size, indices.Data);
 
             if (!m_Allocator->CreateBuffer(size, VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT, VK_MemoryLocation::GpuOnly, m_GpuIndexBuffer)) {
-                NV_LOG_ERROR("VK_Mesh::Upload - failed to create device-local index buffer");
+                NOVA_LOG_ERROR("VK_Mesh::Upload - failed to create device-local index buffer");
                 m_Allocator->DestroyBuffer(staging);
                 return;
             }

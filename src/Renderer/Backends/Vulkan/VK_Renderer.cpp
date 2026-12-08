@@ -30,7 +30,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
     void VK_Renderer::WarnIfNoRenderGraph(const char* operation) const {
         if (!m_RenderGraph || !m_RenderGraph->IsCompiled()) {
-            NV_LOG_WARN(("VK_Renderer: no render graph bound — " + std::string(operation)).c_str());
+            NOVA_LOG_WARN(("VK_Renderer: no render graph bound — " + std::string(operation)).c_str());
         }
     }
 
@@ -69,17 +69,17 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
     bool VK_Renderer::Create(const VK_SwapchainDesc& desc) {
         m_SwapchainDesc = desc;
-        NV_LOG_INFO("Creating Vulkan renderer (instance, device, swapchain)...");
+        NOVA_LOG_INFO("Creating Vulkan renderer (instance, device, swapchain)...");
 
         const std::vector<const char*> deviceExtensions = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
 
         if (!m_VKInstance.Create(desc.m_Window, desc.m_CreateSurface)) {
-            NV_LOG_ERROR("VK_Instance::Create failed");
+            NOVA_LOG_ERROR("VK_Instance::Create failed");
             return false;
         }
 
         if (!m_VKDevice.Create(m_VKInstance.GetInstance(), m_VKInstance.GetSurface(), deviceExtensions)) {
-            NV_LOG_ERROR("VK_Device::Create failed");
+            NOVA_LOG_ERROR("VK_Device::Create failed");
             return false;
         }
 
@@ -88,7 +88,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
                 m_VKDevice.GetPhysicalDevice(),
                 m_VKDevice.GetDevice(),
                 VK_API_VERSION_1_3)) {
-            NV_LOG_ERROR("VK_MemoryAllocator::Create failed");
+            NOVA_LOG_ERROR("VK_MemoryAllocator::Create failed");
             return false;
         }
 
@@ -102,15 +102,15 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
                     m_VKDevice.GetGraphicsQueueFamily(),
                     m_VKDevice.GetPresentQueueFamily(),
                     desc)) {
-                NV_LOG_ERROR("Failed to create swapchain");
+                NOVA_LOG_ERROR("Failed to create swapchain");
                 return false;
             }
             if (!m_VKSwapchain.InitRenderTargets(m_MemoryAllocator)) {
-                NV_LOG_ERROR("Failed to create swapchain render targets");
+                NOVA_LOG_ERROR("Failed to create swapchain render targets");
                 return false;
             }
         } else if (desc.m_EnableSwapchain) {
-            NV_LOG_WARN("Swapchain requested but no surface is available; skipping swapchain creation.");
+            NOVA_LOG_WARN("Swapchain requested but no surface is available; skipping swapchain creation.");
         }
 
         // Frames-in-flight is only final once the swapchain has clamped it, so the pool is
@@ -118,12 +118,12 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         m_GpuBuffers.Init(m_VKDevice.GetPhysicalDevice(), &m_MemoryAllocator, std::max(1u, GetFramesInFlight()));
 
         m_FrameActive = false;
-        NV_LOG_INFO("Vulkan renderer core created.");
+        NOVA_LOG_INFO("Vulkan renderer core created.");
         return true;
     }
 
     void VK_Renderer::Destroy() {
-        NV_LOG_INFO("Destroying Vulkan renderer...");
+        NOVA_LOG_INFO("Destroying Vulkan renderer...");
 
         if (m_VKDevice.GetDevice() != VK_NULL_HANDLE)
             vkDeviceWaitIdle(m_VKDevice.GetDevice());
@@ -148,7 +148,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         m_VKInstance.Destroy();
 
         m_FrameActive = false;
-        NV_LOG_INFO("Vulkan renderer destroyed.");
+        NOVA_LOG_INFO("Vulkan renderer destroyed.");
     }
 
     RHI::RHI_GpuBufferHandle VK_Renderer::CreateConstantBuffer(const RHI::RHI_GpuBufferDesc& desc) {
@@ -182,7 +182,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         if (current == elementCount)
             return true;
         if (m_PassesRecorded) {
-            NV_LOG_WARN("VK_Renderer::ResizeGpuBuffer - refused: this frame's passes are already recorded (resize before RenderFrame)");
+            NOVA_LOG_WARN("VK_Renderer::ResizeGpuBuffer - refused: this frame's passes are already recorded (resize before RenderFrame)");
             return false;
         }
 
@@ -209,13 +209,13 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
         auto* vkGraph = dynamic_cast<VK_RenderGraph*>(m_RenderGraph.get());
         if (!vkGraph) {
-            NV_LOG_ERROR("VK_Renderer::SetRenderGraph - render graph is not a Vulkan implementation");
+            NOVA_LOG_ERROR("VK_Renderer::SetRenderGraph - render graph is not a Vulkan implementation");
             m_RenderGraph.reset();
             return;
         }
 
         if (!vkGraph->Create(*this)) {
-            NV_LOG_ERROR("VK_Renderer::SetRenderGraph - failed to compile render graph");
+            NOVA_LOG_ERROR("VK_Renderer::SetRenderGraph - failed to compile render graph");
             m_RenderGraph.reset();
         }
     }
@@ -237,7 +237,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
     }
 
     void VK_Renderer::BeginFrame() {
-        NV_PROFILE_SCOPE_N("VK_Renderer::BeginFrame");
+        NOVA_PROFILE_SCOPE_N("VK_Renderer::BeginFrame");
 
         m_FrameActive = false;
         m_PassesRecorded = false;
@@ -285,7 +285,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
             return;
         }
         if (acquireRes != VK_SUCCESS && acquireRes != VK_SUBOPTIMAL_KHR) {
-            NV_LOG_ERROR("vkAcquireNextImageKHR failed");
+            NOVA_LOG_ERROR("vkAcquireNextImageKHR failed");
             return;
         }
 
@@ -315,7 +315,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
     }
 
     void VK_Renderer::RenderFrame() {
-        NV_PROFILE_SCOPE_N("VK_Renderer::RenderFrame");
+        NOVA_PROFILE_SCOPE_N("VK_Renderer::RenderFrame");
 
         if (!m_FrameActive || !m_RenderGraph) return;
         m_PassesRecorded = true;
@@ -342,7 +342,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         if (!vkMesh) return;
 
         if (cmd.m_IndexType != RHI::RHI_IndexType::UInt32) {
-            NV_LOG_WARN("VK_Renderer::DrawIndexed currently supports only UInt32 index buffers.");
+            NOVA_LOG_WARN("VK_Renderer::DrawIndexed currently supports only UInt32 index buffers.");
             return;
         }
 
@@ -369,7 +369,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
     }
 
     void VK_Renderer::EndFrame() {
-        NV_PROFILE_SCOPE_N("VK_Renderer::EndFrame");
+        NOVA_PROFILE_SCOPE_N("VK_Renderer::EndFrame");
 
         m_PassesRecorded = false;
         auto& imguiLayer = Nova::Core::Application::Get().GetImGuiLayer();
@@ -436,14 +436,14 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         if (presentRes == VK_ERROR_OUT_OF_DATE_KHR || presentRes == VK_SUBOPTIMAL_KHR)
             m_FramebufferResized = true;
         else if (presentRes != VK_SUCCESS)
-            NV_LOG_ERROR("vkQueuePresentKHR failed");
+            NOVA_LOG_ERROR("vkQueuePresentKHR failed");
 
         m_FrameActive = false;
         m_VKSwapchain.AdvanceFrame();
     }
 
     std::shared_ptr<RHI::RHI_Mesh> VK_Renderer::GetOrUploadMesh(const std::shared_ptr<RHI::RHI_Mesh>& cpuMesh) {
-        NV_ASSERT_MSG(cpuMesh, "VK_Renderer::GetOrUploadMesh received a null mesh.");
+        NOVA_ASSERT_MSG(cpuMesh, "VK_Renderer::GetOrUploadMesh received a null mesh.");
         if (!cpuMesh) return nullptr;
 
         auto it = m_MeshCache.find(cpuMesh.get());
@@ -463,7 +463,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
     }
 
     std::shared_ptr<RHI::RHI_Texture> VK_Renderer::GetOrUploadTexture(const std::shared_ptr<RHI::RHI_Texture>& cpuTexture) {
-        NV_ASSERT_MSG(cpuTexture, "VK_Renderer::GetOrUploadTexture received a null texture.");
+        NOVA_ASSERT_MSG(cpuTexture, "VK_Renderer::GetOrUploadTexture received a null texture.");
         if (!cpuTexture) return nullptr;
 
         auto it = m_TextureCache.find(cpuTexture.get());

@@ -24,7 +24,7 @@ namespace Nova::Core::Asset {
 	enum class AssetState { Unloaded, Loading, Ready, Failed };
 	*/
 
-	class NV_API Asset {
+	class NOVA_API Asset {
 	public:
 		/** Assets get a random UUID unless the engine provides a fixed one (e.g. primitive meshes). */
 		Asset(AssetType type, std::filesystem::path path, UUID uuid = GenerateUUID())

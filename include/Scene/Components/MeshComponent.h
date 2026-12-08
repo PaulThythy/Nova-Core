@@ -9,7 +9,7 @@
 
 namespace Nova::Core::Scene::Components {
 
-	struct NV_API MeshComponent {
+	struct NOVA_API MeshComponent {
 		Asset::AssetHandle<Asset::Assets::MeshAsset> m_Mesh;
 		uint32_t m_AABBTreeDepth = 4;
 		Math::AABBTree m_AABBTree;

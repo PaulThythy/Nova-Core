@@ -13,7 +13,7 @@ namespace Nova::Core {
 
         // Initialize SDL video/events (idempotent).
         if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
-            NV_LOG_FATAL(std::string("SDL_Init failed: ") + SDL_GetError());
+            NOVA_LOG_FATAL(std::string("SDL_Init failed: ") + SDL_GetError());
             return false;
         }
 
@@ -25,7 +25,7 @@ namespace Nova::Core {
 
         m_Window = SDL_CreateWindow(m_Desc.m_Title.c_str(), m_Desc.m_Width, m_Desc.m_Height, flags);
         if (!m_Window) {
-            NV_LOG_FATAL(std::string("SDL_CreateWindow failed: ") + SDL_GetError());
+            NOVA_LOG_FATAL(std::string("SDL_CreateWindow failed: ") + SDL_GetError());
             Destroy();
             SDL_Quit();
             return false;
@@ -44,7 +44,7 @@ namespace Nova::Core {
 
     bool Window::SetGraphicsAPI(GraphicsAPI api) {
         if (!m_Window) {
-            NV_LOG_ERROR("SetGraphicsAPI called before Create()");
+            NOVA_LOG_ERROR("SetGraphicsAPI called before Create()");
             return false;
         }
 
@@ -57,7 +57,7 @@ namespace Nova::Core {
         if (api == GraphicsAPI::SDLRenderer) {
             m_Renderer = SDL_CreateRenderer(m_Window, nullptr);
             if (!m_Renderer) {
-                NV_LOG_FATAL(std::string("SDL_CreateRenderer failed: ") + SDL_GetError());
+                NOVA_LOG_FATAL(std::string("SDL_CreateRenderer failed: ") + SDL_GetError());
                 m_GraphicsAPI = GraphicsAPI::None;
                 return false;
             }

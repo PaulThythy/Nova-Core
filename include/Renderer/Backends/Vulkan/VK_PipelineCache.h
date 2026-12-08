@@ -19,7 +19,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
     class VK_Renderer;
 
     /** Vulkan pipeline cache with hot-reload support, indexed by RHI_ShaderHandle. */
-    class NV_API VK_PipelineCache {
+    class NOVA_API VK_PipelineCache {
     public:
         static constexpr uint32_t MAX_MODEL_DRAWS = 4096;
 

@@ -41,7 +41,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
     static inline void CheckVkResult(VkResult err) {
         if (err == VK_SUCCESS) return;
-        NV_LOG_ERROR((std::string("Vulkan error: ") + VkResultToString(err) +
+        NOVA_LOG_ERROR((std::string("Vulkan error: ") + VkResultToString(err) +
                       " (" + std::to_string(static_cast<int>(err)) + ")").c_str());
     }
 

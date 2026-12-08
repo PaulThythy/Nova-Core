@@ -8,7 +8,7 @@
 
 namespace Nova::Core::Renderer::RHI {
 
-    class NV_API RHI_ShaderCache {
+    class NOVA_API RHI_ShaderCache {
     public:
         static std::string ComputeHash(const RHI_ShaderCompileInput& input);
         static bool NeedsRecompile(const RHI_ShaderCompileInput& input, const std::string& hash);

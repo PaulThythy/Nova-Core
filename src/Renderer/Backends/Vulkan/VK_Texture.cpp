@@ -148,7 +148,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         Release();
 
         if (m_Allocator == nullptr || !m_Allocator->IsValid() || m_Device == VK_NULL_HANDLE) {
-            NV_LOG_ERROR("VK_Texture::Upload - not initialized. Call Init() first.");
+            NOVA_LOG_ERROR("VK_Texture::Upload - not initialized. Call Init() first.");
             return;
         }
 
@@ -158,13 +158,13 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         m_CreateImGuiID = src.m_CreateImGuiID;
 
         if (m_Width == 0 || m_Height == 0 || !m_Pixels) {
-            NV_LOG_ERROR("VK_Texture::Upload - empty texture");
+            NOVA_LOG_ERROR("VK_Texture::Upload - empty texture");
             return;
         }
 
         const size_t expected = static_cast<size_t>(m_Width) * static_cast<size_t>(m_Height) * 4u;
         if (m_Pixels.Size < expected) {
-            NV_LOG_ERROR("VK_Texture::Upload - pixel buffer too small (RGBA8 required)");
+            NOVA_LOG_ERROR("VK_Texture::Upload - pixel buffer too small (RGBA8 required)");
             return;
         }
 
@@ -181,7 +181,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         imageInfo.usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
 
         if (!m_Allocator->CreateImage(imageInfo, VK_MemoryLocation::GpuOnly, m_Image)) {
-            NV_LOG_ERROR("VK_Texture::Upload - CreateImage failed");
+            NOVA_LOG_ERROR("VK_Texture::Upload - CreateImage failed");
             return;
         }
 
@@ -196,7 +196,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
         if (vkCreateImageView(m_Device, &viewInfo, nullptr, &m_View) != VK_SUCCESS) {
             m_Allocator->DestroyImage(m_Image);
-            NV_LOG_ERROR("VK_Texture::Upload - CreateImageView failed");
+            NOVA_LOG_ERROR("VK_Texture::Upload - CreateImageView failed");
             return;
         }
         m_SampledView = m_View;
@@ -215,7 +215,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
             m_View = VK_NULL_HANDLE;
             m_SampledView = VK_NULL_HANDLE;
             m_Allocator->DestroyImage(m_Image);
-            NV_LOG_ERROR("VK_Texture::Upload - CreateSampler failed");
+            NOVA_LOG_ERROR("VK_Texture::Upload - CreateSampler failed");
             return;
         }
 
@@ -223,7 +223,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         if (!m_Allocator->CreateBuffer(expected, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
                                        VK_MemoryLocation::CpuReadWrite, staging)) {
             Release();
-            NV_LOG_ERROR("VK_Texture::Upload - staging buffer failed");
+            NOVA_LOG_ERROR("VK_Texture::Upload - staging buffer failed");
             return;
         }
 
@@ -232,7 +232,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         if (!CopyBufferToImage(staging.buffer, m_Width, m_Height)) {
             m_Allocator->DestroyBuffer(staging);
             Release();
-            NV_LOG_ERROR("VK_Texture::Upload - copy failed");
+            NOVA_LOG_ERROR("VK_Texture::Upload - copy failed");
             return;
         }
 

@@ -12,7 +12,7 @@
 
 namespace Nova::Core::Math {
 
-	struct NV_API AABB {
+	struct NOVA_API AABB {
 		glm::vec3 m_Min{ 0.0f };
 		glm::vec3 m_Max{ 0.0f };
 
@@ -32,7 +32,7 @@ namespace Nova::Core::Math {
 		bool IntersectRay(const Ray& ray) const;
 	};
 
-	struct NV_API AABBNode {
+	struct NOVA_API AABBNode {
 		AABB m_Bounds;
 		std::vector<uint32_t> m_TriangleIndices;
 		int m_LeftChild = -1;
@@ -41,14 +41,14 @@ namespace Nova::Core::Math {
 		bool IsLeaf() const { return m_LeftChild < 0 && m_RightChild < 0; }
 	};
 
-	struct NV_API AABBTreeHit {
+	struct NOVA_API AABBTreeHit {
 		float m_T = 0.0f;
 		glm::vec3 m_Point{ 0.0f };
 		glm::vec3 m_Normal{ 0.0f };
 		uint32_t m_TriangleIndex = 0;
 	};
 
-	class NV_API AABBTree {
+	class NOVA_API AABBTree {
 	public:
 		void Build(const Vertex* vertices, uint32_t vertexCount,
 		           const uint32_t* indices, uint32_t indexCount,
@@ -95,10 +95,10 @@ namespace Nova::Core::Math {
 	 * Corners are transformed then re-bounded so the result stays axis-aligned
 	 * (rotation/shear grow the box; it never tilts with the object).
 	 */
-	NV_API AABB TransformAABB(const AABB& local, const glm::mat4& transform);
+	NOVA_API AABB TransformAABB(const AABB& local, const glm::mat4& transform);
 
 	/** Model matrix that maps the unit wireframe cube onto `bounds`. */
-	NV_API glm::mat4 AABBToModelMatrix(const AABB& bounds);
+	NOVA_API glm::mat4 AABBToModelMatrix(const AABB& bounds);
 
 } // namespace Nova::Core::Math
 

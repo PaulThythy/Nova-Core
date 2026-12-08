@@ -19,7 +19,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 		Immediate
 	};
 
-	struct NV_API VK_SwapchainDesc {
+	struct NOVA_API VK_SwapchainDesc {
 		/** Window the surface is created for (required when m_CreateSurface is true). */
 		SDL_Window* m_Window = nullptr;
 		uint32_t m_FramesInFlight = 3;
@@ -30,7 +30,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 		VK_PresentMode m_PreferredPresentMode = VK_PresentMode::LowLatency;
 	};
 
-	class NV_API VK_Swapchain {
+	class NOVA_API VK_Swapchain {
 	public:
 		VK_Swapchain() = default;
 		~VK_Swapchain() = default;
@@ -52,17 +52,17 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 		void DestroyRenderTargets();
 		bool RecreateRenderTargets();
 
-		struct NV_API VK_FrameSync {
+		struct NOVA_API VK_FrameSync {
 			VkSemaphore m_ImageAvailableSemaphore = VK_NULL_HANDLE;
 			VkFence     m_InFlightFence = VK_NULL_HANDLE;
 		};
 
-		struct NV_API VK_SwapchainImage {
+		struct NOVA_API VK_SwapchainImage {
 			VkImage     m_Image = VK_NULL_HANDLE;
 			VkImageView m_ImageView = VK_NULL_HANDLE;
 		};
 
-		struct NV_API VK_SwapchainSupportDetails {
+		struct NOVA_API VK_SwapchainSupportDetails {
 			VkSurfaceCapabilitiesKHR        m_Capabilities{};
 			std::vector<VkSurfaceFormatKHR> m_Formats;
 			std::vector<VkPresentModeKHR>   m_PresentModes;

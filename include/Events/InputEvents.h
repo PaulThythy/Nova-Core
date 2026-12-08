@@ -15,7 +15,7 @@ namespace Nova::Core::Events {
 	// Key Events
 	//
 
-	class NV_API KeyEvent : public Event {
+	class NOVA_API KeyEvent : public Event {
 	public:
 		inline int GetKeyCode() const { return m_KeyCode; }
 
@@ -26,7 +26,7 @@ namespace Nova::Core::Events {
 		int m_KeyCode;
 	};
 
-	class NV_API KeyPressedEvent : public KeyEvent {
+	class NOVA_API KeyPressedEvent : public KeyEvent {
 	public:
 		KeyPressedEvent(const int keycode, bool isRepeat = false) : KeyEvent(keycode), m_IsRepeat(isRepeat) {}
 
@@ -41,7 +41,7 @@ namespace Nova::Core::Events {
 		bool m_IsRepeat;
 	};
 
-	class NV_API KeyReleasedEvent : public KeyEvent {
+	class NOVA_API KeyReleasedEvent : public KeyEvent {
 	public:
 		KeyReleasedEvent(const int keycode) : KeyEvent(keycode) {}
 
@@ -52,7 +52,7 @@ namespace Nova::Core::Events {
 		EVENT_CLASS_TYPE(KeyReleased)
 	};
 
-	class NV_API KeyTypedEvent : public KeyEvent {
+	class NOVA_API KeyTypedEvent : public KeyEvent {
 	public:
 		KeyTypedEvent(const int keycode) : KeyEvent(keycode) {}
 
@@ -67,7 +67,7 @@ namespace Nova::Core::Events {
 	// Mouse Events
 	//
 
-	class NV_API MouseMovedEvent : public Event {
+	class NOVA_API MouseMovedEvent : public Event {
 	public:
 		MouseMovedEvent(double x, double y) : m_MouseX(x), m_MouseY(y) {}
 
@@ -84,7 +84,7 @@ namespace Nova::Core::Events {
 		double m_MouseX, m_MouseY;
 	};
 
-	class NV_API MouseScrolledEvent : public Event {
+	class NOVA_API MouseScrolledEvent : public Event {
 	public:
 		MouseScrolledEvent(const double xOffset, const double yOffset) : m_XOffset(xOffset), m_YOffset(yOffset) {}
 
@@ -101,7 +101,7 @@ namespace Nova::Core::Events {
 		double m_XOffset, m_YOffset;
 	};
 
-	class NV_API MouseButtonEvent : public Event {
+	class NOVA_API MouseButtonEvent : public Event {
 	public:
 		inline int GetMouseButton() const { return m_Button; }
 
@@ -112,7 +112,7 @@ namespace Nova::Core::Events {
 		int m_Button;
 	};
 
-	class NV_API MouseButtonPressedEvent : public MouseButtonEvent
+	class NOVA_API MouseButtonPressedEvent : public MouseButtonEvent
 	{
 	public:
 		MouseButtonPressedEvent(int button) : MouseButtonEvent(button) {}
@@ -124,7 +124,7 @@ namespace Nova::Core::Events {
 		EVENT_CLASS_TYPE(MouseButtonPressed)
 	};
 
-	class NV_API MouseButtonReleasedEvent : public MouseButtonEvent {
+	class NOVA_API MouseButtonReleasedEvent : public MouseButtonEvent {
 	public:
 		MouseButtonReleasedEvent(int button) : MouseButtonEvent(button) {}
 

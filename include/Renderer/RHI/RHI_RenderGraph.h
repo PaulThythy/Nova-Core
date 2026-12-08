@@ -18,7 +18,7 @@ namespace Nova::Core::Renderer::RHI {
      * Abstract render graph: holds a compiled declaration and runs backend execution.
      * Declaration/compilation live in RHI_RenderGraphBuilder / RHI_RenderGraphCompiler.
      */
-    class NV_API IRenderGraph {
+    class NOVA_API IRenderGraph {
     public:
         virtual ~IRenderGraph() = default;
 

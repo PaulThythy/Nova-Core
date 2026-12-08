@@ -26,7 +26,7 @@ namespace Nova::Core::Renderer::RHI {
      * ApplyParameters / GetNativeHandle. Holds SetParameter() values and named Resources().
      * Descriptor sets/bindings always come from Slang reflection.
      */
-    class NV_API IShaders {
+    class NOVA_API IShaders {
     public:
         virtual ~IShaders() = default;
 

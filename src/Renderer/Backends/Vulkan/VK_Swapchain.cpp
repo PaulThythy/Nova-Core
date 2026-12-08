@@ -58,7 +58,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 	}
 
 	VkSurfaceFormatKHR VK_Swapchain::ChooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availableFormats) const {
-		NV_ASSERT_MSG(!availableFormats.empty(), "No Vulkan surface formats are available for the swapchain.");
+		NOVA_ASSERT_MSG(!availableFormats.empty(), "No Vulkan surface formats are available for the swapchain.");
 		if (availableFormats.empty()) {
 			return { VK_FORMAT_B8G8R8A8_UNORM, VK_COLOR_SPACE_SRGB_NONLINEAR_KHR };
 		}
@@ -151,23 +151,23 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 	}
 
 	void VK_Swapchain::LogSwapchainConfiguration(uint32_t swapchainImageCount) const {
-		NV_LOG_INFO("---- Swapchain Configuration ----");
-		NV_LOG_INFO((std::string("  Frames in flight: ") + std::to_string(m_FramesInFlight) +
+		NOVA_LOG_INFO("---- Swapchain Configuration ----");
+		NOVA_LOG_INFO((std::string("  Frames in flight: ") + std::to_string(m_FramesInFlight) +
 			" (" + BufferingLabel(m_FramesInFlight) + " buffering)").c_str());
-		NV_LOG_INFO((std::string("  Swapchain images: ") + std::to_string(swapchainImageCount)).c_str());
-		NV_LOG_INFO((std::string("  Present mode: ") + PresentModeName(m_PresentMode) +
+		NOVA_LOG_INFO((std::string("  Swapchain images: ") + std::to_string(swapchainImageCount)).c_str());
+		NOVA_LOG_INFO((std::string("  Present mode: ") + PresentModeName(m_PresentMode) +
 			" (preferred=" + std::to_string(static_cast<int>(m_Desc.m_PreferredPresentMode)) + ")").c_str());
-		NV_LOG_INFO((std::string("  Image format: ") + std::to_string(static_cast<uint32_t>(m_SwapchainImageFormat))).c_str());
-		NV_LOG_INFO((std::string("  Extent: ") + std::to_string(m_SwapchainExtent.width) +
+		NOVA_LOG_INFO((std::string("  Image format: ") + std::to_string(static_cast<uint32_t>(m_SwapchainImageFormat))).c_str());
+		NOVA_LOG_INFO((std::string("  Extent: ") + std::to_string(m_SwapchainExtent.width) +
 			"x" + std::to_string(m_SwapchainExtent.height)).c_str());
 
 		if (m_PresentMode == VK_PRESENT_MODE_MAILBOX_KHR && m_FramesInFlight >= 2) {
-			NV_LOG_INFO("  Latency hint: MAILBOX + multi-frame flight typically reduces input latency vs FIFO-only.");
+			NOVA_LOG_INFO("  Latency hint: MAILBOX + multi-frame flight typically reduces input latency vs FIFO-only.");
 		} else if (m_PresentMode == VK_PRESENT_MODE_FIFO_KHR) {
-			NV_LOG_INFO("  Latency hint: FIFO is VSync-limited; increase frames in flight to reduce CPU/GPU stalls, not display latency.");
+			NOVA_LOG_INFO("  Latency hint: FIFO is VSync-limited; increase frames in flight to reduce CPU/GPU stalls, not display latency.");
 		}
 
-		NV_LOG_INFO("----------------------------------");
+		NOVA_LOG_INFO("----------------------------------");
 	}
 
 	bool VK_Swapchain::Create(VkPhysicalDevice physicalDevice,
@@ -180,7 +180,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 		const VK_SwapchainDesc& desc)
 	{
 		if (physicalDevice == VK_NULL_HANDLE || device == VK_NULL_HANDLE || surface == VK_NULL_HANDLE) {
-			NV_LOG_ERROR("VK_Swapchain::Create failed: invalid physicalDevice/device/surface");
+			NOVA_LOG_ERROR("VK_Swapchain::Create failed: invalid physicalDevice/device/surface");
 			return false;
 		}
 
@@ -199,7 +199,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 		if (!CreateCommandPoolAndBuffers())   return false;
 		if (!CreateSyncObjects())             return false;
 
-		NV_LOG_INFO("VK_Swapchain created successfully.");
+		NOVA_LOG_INFO("VK_Swapchain created successfully.");
 		return true;
 	}
 
@@ -230,7 +230,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 		m_CurrentFrame = 0;
 		m_AcquiredImage = 0;
 
-		NV_LOG_INFO("VK_Swapchain destroyed.");
+		NOVA_LOG_INFO("VK_Swapchain destroyed.");
 	}
 
 	bool VK_Swapchain::CreateSwapchain() {
@@ -325,7 +325,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 		}
 
 		m_ImagesInFlight.assign(m_Images.size(), VK_NULL_HANDLE);
-		NV_LOG_INFO("VK_Swapchain recreated after resize.");
+		NOVA_LOG_INFO("VK_Swapchain recreated after resize.");
 
 		if (m_Allocator) {
 			if (!CreateDepthResources()) return false;

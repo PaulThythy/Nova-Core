@@ -8,7 +8,7 @@
 
 namespace Nova::Core {
 
-    class NV_API Layer {
+    class NOVA_API Layer {
     public:
         Layer(const std::string& name = "Layer") : m_DebugName(name) {}
         virtual ~Layer() = default;

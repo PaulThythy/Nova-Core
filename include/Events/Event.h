@@ -38,7 +38,7 @@ namespace Nova::Core::Events {
     virtual int GetCategoryFlags() const override { return category; }
 
 
-    class NV_API Event {
+    class NOVA_API Event {
     public:
         bool m_Handle = false;
 
@@ -55,7 +55,7 @@ namespace Nova::Core::Events {
         }
     };
 
-    class NV_API EventDispatcher {
+    class NOVA_API EventDispatcher {
     public:
         EventDispatcher(Event& event): m_Event(event) {}
 

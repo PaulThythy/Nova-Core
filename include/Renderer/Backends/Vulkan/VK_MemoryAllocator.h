@@ -13,7 +13,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         CpuReadWrite
     };
 
-    struct NV_API VK_BufferAllocation {
+    struct NOVA_API VK_BufferAllocation {
         VkBuffer buffer = VK_NULL_HANDLE;
 
         bool IsValid() const { return buffer != VK_NULL_HANDLE; }
@@ -23,7 +23,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         void* m_Allocation = nullptr;
     };
 
-    struct NV_API VK_ImageAllocation {
+    struct NOVA_API VK_ImageAllocation {
         VkImage image = VK_NULL_HANDLE;
 
         bool IsValid() const { return image != VK_NULL_HANDLE; }
@@ -33,7 +33,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         void* m_Allocation = nullptr;
     };
 
-    class NV_API VK_MemoryAllocator {
+    class NOVA_API VK_MemoryAllocator {
     public:
         VK_MemoryAllocator() = default;
         ~VK_MemoryAllocator() { Destroy(); }

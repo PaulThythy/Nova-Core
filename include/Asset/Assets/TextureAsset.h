@@ -10,7 +10,7 @@
 
 namespace Nova::Core::Asset::Assets {
 
-    struct NV_API TextureAssetDesc {
+    struct NOVA_API TextureAssetDesc {
         /** Force decode to RGBA8 (recommended). When false, keep source channel count. */
         bool m_ForceRGBA = true;
         /** Request an ImGui texture ID when the texture is uploaded via GetOrUploadTexture. */
@@ -22,7 +22,7 @@ namespace Nova::Core::Asset::Assets {
      * `Load()` produces a CPU `RHI_Texture`; GPU upload is done by
      * `IRenderer::GetOrUploadTexture` (same pattern as MeshAsset / RHI_Mesh).
      */
-    class NV_API TextureAsset final : public Asset {
+    class NOVA_API TextureAsset final : public Asset {
     public:
         TextureAsset(std::filesystem::path path, TextureAssetDesc desc = {});
 

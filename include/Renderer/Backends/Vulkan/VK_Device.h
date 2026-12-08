@@ -13,7 +13,7 @@
 
 namespace Nova::Core::Renderer::Backends::Vulkan {
 
-    class NV_API VK_Device {
+    class NOVA_API VK_Device {
     public:
         VK_Device() = default;
         ~VK_Device() = default;
@@ -38,7 +38,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         const VkPhysicalDeviceFeatures&         GetFeatures() const { return m_Features; }
         const VkPhysicalDeviceMemoryProperties& GetMemoryProperties() const { return m_MemoryProperties; }
 
-        struct NV_API VK_QueueFamily {
+        struct NOVA_API VK_QueueFamily {
             uint32_t   index = UINT32_MAX;
             VkQueueFlags flags = 0; // GRAPHICS/COMPUTE/TRANSFER/SPARSE + video/optical if available
             uint32_t   queueCount = 0;

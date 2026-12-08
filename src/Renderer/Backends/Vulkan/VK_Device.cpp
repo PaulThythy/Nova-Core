@@ -22,7 +22,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
     }
 
     void VK_Device::LogQueueFamilies(const std::vector<VK_QueueFamily>& families) const {
-        NV_LOG_INFO("---- Queue Families ----");
+        NOVA_LOG_INFO("---- Queue Families ----");
         for (const auto& f : families) {
             std::string line =
                 "Family " + std::to_string(f.index) +
@@ -35,9 +35,9 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
                 std::to_string(f.minImageTransferGranularity.height) + "," +
                 std::to_string(f.minImageTransferGranularity.depth) + ")";
 
-            NV_LOG_INFO(line.c_str());
+            NOVA_LOG_INFO(line.c_str());
         }
-        NV_LOG_INFO("------------------------");
+        NOVA_LOG_INFO("------------------------");
     }
 
     bool VK_Device::HasSwapChainSupport(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) const {
@@ -60,7 +60,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
     bool VK_Device::Create(const VkInstance instance, const VkSurfaceKHR surface, const std::vector<const char*>& requiredDeviceExtensions) {
         if(instance == VK_NULL_HANDLE || surface == VK_NULL_HANDLE) {
-            NV_LOG_ERROR("VK_Device::Create failed: VK_Instance is not initialized (instance/surface null)");
+            NOVA_LOG_ERROR("VK_Device::Create failed: VK_Instance is not initialized (instance/surface null)");
             return false;
         }
 
@@ -72,7 +72,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
             return false;
         }
 
-        NV_LOG_INFO("VK_Device created successfully.");
+        NOVA_LOG_INFO("VK_Device created successfully.");
         return true;
     }
 
@@ -88,7 +88,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         m_Features = {};
         m_MemoryProperties = {};
 
-        NV_LOG_INFO("VK_Device destroyed.");
+        NOVA_LOG_INFO("VK_Device destroyed.");
     }
 
     std::vector<VK_Device::VK_QueueFamily> VK_Device::QueryQueueFamilies(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) const {
@@ -131,7 +131,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         CheckVkResult(res);
 
         if (res != VK_SUCCESS || deviceCount == 0) {
-            NV_LOG_ERROR("No Vulkan physical devices found.");
+            NOVA_LOG_ERROR("No Vulkan physical devices found.");
             return false;
         }
 
@@ -139,7 +139,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         res = vkEnumeratePhysicalDevices(instance, &deviceCount, devices.data());
         CheckVkResult(res);
         if (res != VK_SUCCESS) {
-            NV_LOG_ERROR("vkEnumeratePhysicalDevices failed (stage 2)");
+            NOVA_LOG_ERROR("vkEnumeratePhysicalDevices failed (stage 2)");
             return false;
         }
 
@@ -240,18 +240,18 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
             // Query families + log
             std::vector<VK_QueueFamily> families = QueryQueueFamilies(dev, surface);
 
-            NV_LOG_INFO((std::string("==== GPU Candidate: ") + props.deviceName + " ====").c_str());
+            NOVA_LOG_INFO((std::string("==== GPU Candidate: ") + props.deviceName + " ====").c_str());
             LogQueueFamilies(families);
 
             // Must have required extensions
             if (!HasDeviceExtensions(dev, requiredDeviceExtensions)) {
-                NV_LOG_WARN("Skipping GPU: missing required device extensions.");
+                NOVA_LOG_WARN("Skipping GPU: missing required device extensions.");
                 continue;
             }
 
             // If swapchain required, must have swapchain surface support (format + present modes)
             if (requiresSwapchain && !HasSwapChainSupport(dev, surface)) {
-                NV_LOG_WARN("Skipping GPU: swapchain support incomplete (no formats/present modes).");
+                NOVA_LOG_WARN("Skipping GPU: swapchain support incomplete (no formats/present modes).");
                 continue;
             }
 
@@ -260,7 +260,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
             // If swapchain, we must have graphics+present
             if (requiresSwapchain && !selected.HasGraphicsPresent()) {
-                NV_LOG_WARN("Skipping GPU: missing required graphics/present queues.");
+                NOVA_LOG_WARN("Skipping GPU: missing required graphics/present queues.");
                 continue;
             }
 
@@ -271,7 +271,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
             features2.pNext = &vulkan13Features;
             vkGetPhysicalDeviceFeatures2(dev, &features2);
             if (vulkan13Features.dynamicRendering != VK_TRUE) {
-                NV_LOG_WARN("Skipping GPU: dynamicRendering not supported.");
+                NOVA_LOG_WARN("Skipping GPU: dynamicRendering not supported.");
                 continue;
             }
 
@@ -289,7 +289,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         }
 
         if (bestDevice == VK_NULL_HANDLE) {
-            NV_LOG_ERROR("No suitable Vulkan physical device found.");
+            NOVA_LOG_ERROR("No suitable Vulkan physical device found.");
             return false;
         }
 
@@ -306,8 +306,8 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         vkGetPhysicalDeviceFeatures(m_PhysicalDevice, &m_Features);
         vkGetPhysicalDeviceMemoryProperties(m_PhysicalDevice, &m_MemoryProperties);
 
-        NV_LOG_INFO((std::string("Selected GPU: ") + m_Properties.deviceName).c_str());
-        NV_LOG_INFO((std::string("Selected queue families: graphics=") + std::to_string(m_GraphicsQueueFamily) +
+        NOVA_LOG_INFO((std::string("Selected GPU: ") + m_Properties.deviceName).c_str());
+        NOVA_LOG_INFO((std::string("Selected queue families: graphics=") + std::to_string(m_GraphicsQueueFamily) +
             " present=" + std::to_string(m_PresentQueueFamily) +
             " compute=" + std::to_string(m_ComputeQueueFamily) +
             " transfer=" + std::to_string(m_TransferQueueFamily)).c_str());
@@ -319,12 +319,12 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
     bool VK_Device::CreateLogicalDevice(const std::vector<const char*>& requiredDeviceExtensions) {
         if (m_PhysicalDevice == VK_NULL_HANDLE) {
-            NV_LOG_ERROR("CreateLogicalDevice failed: physical device is null");
+            NOVA_LOG_ERROR("CreateLogicalDevice failed: physical device is null");
             return false;
         }
 
         if (m_GraphicsQueueFamily == UINT32_MAX) {
-            NV_LOG_ERROR("CreateLogicalDevice failed: no graphics queue family selected");
+            NOVA_LOG_ERROR("CreateLogicalDevice failed: no graphics queue family selected");
             return false;
         }
 
@@ -376,7 +376,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         VkResult res = vkCreateDevice(m_PhysicalDevice, &dci, nullptr, &m_Device);
         CheckVkResult(res);
         if (res != VK_SUCCESS) {
-            NV_LOG_ERROR("Failed to create Vulkan logical device");
+            NOVA_LOG_ERROR("Failed to create Vulkan logical device");
             return false;
         }
 
@@ -394,7 +394,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         if (m_TransferQueueFamily != UINT32_MAX)
             vkGetDeviceQueue(m_Device, m_TransferQueueFamily, 0, &m_TransferQueue);
 
-        NV_LOG_INFO("Vulkan logical device created.");
+        NOVA_LOG_INFO("Vulkan logical device created.");
         return true;
     }
 

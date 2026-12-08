@@ -37,14 +37,14 @@ namespace Nova::Core::Renderer::RHI {
         AccelStruct,
     };
 
-    struct NV_API RHI_BindingKey {
+    struct NOVA_API RHI_BindingKey {
         uint32_t m_Set = 0;
         uint32_t m_Binding = 0;
 
         friend bool operator==(const RHI_BindingKey& a, const RHI_BindingKey& b) = default;
     };
 
-    struct NV_API RHI_BindingInfo {
+    struct NOVA_API RHI_BindingInfo {
         RHI_BindingKey m_Key{};
         RHI_ResourceKind m_Kind = RHI_ResourceKind::Unknown;
         uint32_t m_ArrayCount = 1;              // 1 for non-arrays; 0 can mean unknown/runtime sized
@@ -54,17 +54,17 @@ namespace Nova::Core::Renderer::RHI {
         bool m_IsDynamicUniformBuffer = false;  // Vulkan: descriptorType = UNIFORM_BUFFER_DYNAMIC
     };
 
-    struct NV_API RHI_DescriptorSetLayoutInfo {
+    struct NOVA_API RHI_DescriptorSetLayoutInfo {
         uint32_t m_Set = 0;
         std::vector<RHI_BindingInfo> m_Bindings; // unique by binding index
     };
 
-    struct NV_API RHI_PushConstantInfo {
+    struct NOVA_API RHI_PushConstantInfo {
         size_t m_SizeBytes = 0;
         RHI_ShaderStageMask m_Stages = RHI_ShaderStageMask::None;
     };
 
-    struct NV_API RHI_ProgramReflection {
+    struct NOVA_API RHI_ProgramReflection {
         std::vector<RHI_DescriptorSetLayoutInfo> m_Sets; // sorted by set index
         std::optional<RHI_PushConstantInfo> m_PushConstants;
 
@@ -82,26 +82,26 @@ namespace Nova::Core::Renderer::RHI {
     };
 
     /** Merge multiple stage reflections (e.g. VS+FS) into a single program reflection. */
-    NV_API RHI_ProgramReflection MergeProgramReflections(const std::vector<RHI_ProgramReflection>& perStage);
+    NOVA_API RHI_ProgramReflection MergeProgramReflections(const std::vector<RHI_ProgramReflection>& perStage);
 
     /** Extract backend-agnostic reflection from a linked Slang component. */
-    NV_API void ExtractProgramReflection(slang::IComponentType* linked, RHI_ShaderStage stage, RHI_ProgramReflection& out);
+    NOVA_API void ExtractProgramReflection(slang::IComponentType* linked, RHI_ShaderStage stage, RHI_ProgramReflection& out);
 
     /** Append a truncated Slang reflection JSON excerpt to `log` (diagnostics). */
-    NV_API void AppendSlangReflectionJsonExcerpt(std::string& log, slang::IComponentType* linked, size_t maxBytes = 4096);
+    NOVA_API void AppendSlangReflectionJsonExcerpt(std::string& log, slang::IComponentType* linked, size_t maxBytes = 4096);
 
-    struct NV_API RHI_BufferBinding {
+    struct NOVA_API RHI_BufferBinding {
         uint64_t m_Handle = 0;
         uint64_t m_Offset = 0;
         uint64_t m_Range = 0;
     };
 
-    struct NV_API RHI_TextureBinding {
+    struct NOVA_API RHI_TextureBinding {
         uint64_t m_TextureHandle = 0;
         uint32_t m_ImageLayout = 0;
     };
 
-    struct NV_API RHI_SamplerBinding {
+    struct NOVA_API RHI_SamplerBinding {
         uint64_t m_SamplerHandle = 0;
     };
 
@@ -112,7 +112,7 @@ namespace Nova::Core::Renderer::RHI {
      *
      * Names come from `RHI_ProgramReflection::m_NameToBinding`, e.g. "nova.scene" or "user.albedo".
      */
-    class NV_API RHI_ShaderResourceSet {
+    class NOVA_API RHI_ShaderResourceSet {
     public:
         explicit RHI_ShaderResourceSet(const RHI_ProgramReflection* reflection = nullptr)
             : m_Reflection(reflection) {}

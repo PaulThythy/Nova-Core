@@ -12,9 +12,9 @@
 
 namespace Nova::Core::Scene {
 
-	class NV_API Scene {
+	class NOVA_API Scene {
 	public: 
-		struct NV_API Node {
+		struct NOVA_API Node {
 			entt::entity m_Parent{ entt::null };
 			std::vector<entt::entity> m_Children;
 		};
@@ -56,7 +56,7 @@ namespace Nova::Core::Scene {
 		std::string GetName() const { return m_Name; }
 
 	private:
-		struct NV_API EntityHash {
+		struct NOVA_API EntityHash {
 			std::size_t operator()(entt::entity e) const noexcept {
 				return static_cast<std::size_t>(entt::to_integral(e));
 			}

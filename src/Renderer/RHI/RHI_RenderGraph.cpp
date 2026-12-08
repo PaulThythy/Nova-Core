@@ -29,7 +29,7 @@ namespace Nova::Core::Renderer::RHI {
                 return std::make_unique<Backends::Vulkan::VK_RenderGraph>(std::move(compiled));
 
             default:
-                NV_LOG_ERROR("IRenderGraph::Create - unsupported graphics API");
+                NOVA_LOG_ERROR("IRenderGraph::Create - unsupported graphics API");
                 return nullptr;
         }
     }

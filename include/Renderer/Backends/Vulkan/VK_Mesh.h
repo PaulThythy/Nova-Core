@@ -8,7 +8,7 @@
 
 namespace Nova::Core::Renderer::Backends::Vulkan {
 
-	struct NV_API VK_Mesh : public Renderer::RHI::RHI_Mesh {
+	struct NOVA_API VK_Mesh : public Renderer::RHI::RHI_Mesh {
 		
 		VK_Mesh() = default;
 		explicit VK_Mesh(const Renderer::RHI::RHI_Mesh& mesh);

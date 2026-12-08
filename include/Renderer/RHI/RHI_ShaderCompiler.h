@@ -20,7 +20,7 @@ namespace Nova::Core::Renderer::RHI {
         Spirv,
     };
 
-    struct NV_API RHI_ShaderCompileInput {
+    struct NOVA_API RHI_ShaderCompileInput {
         std::filesystem::path m_File;
         RHI_ShaderStage m_Stage = RHI_ShaderStage::Unknown;
         std::string m_EntryPoint = "main";
@@ -37,7 +37,7 @@ namespace Nova::Core::Renderer::RHI {
         bool m_SkipCache = false;
     };
 
-    struct NV_API RHI_ShaderCompileResult {
+    struct NOVA_API RHI_ShaderCompileResult {
         bool m_Success = false;
         RHI_ShaderStage m_Stage = RHI_ShaderStage::Unknown;
         GraphicsAPI m_TargetApi = GraphicsAPI::Vulkan;
@@ -55,15 +55,15 @@ namespace Nova::Core::Renderer::RHI {
         std::filesystem::file_time_type m_LastWriteTime{};
     };
 
-    class NV_API RHI_ShaderCompiler {
+    class NOVA_API RHI_ShaderCompiler {
     public:
         static RHI_ShaderCompileResult Compile(const RHI_ShaderCompileInput& input);
     };
 
-    NV_API RHI_ShaderStage ShaderStageFromFileExtension(const std::filesystem::path& filePath);
+    NOVA_API RHI_ShaderStage ShaderStageFromFileExtension(const std::filesystem::path& filePath);
 
-    NV_API bool EnsureSlangInitialized();
-    NV_API void ShutdownSlang();
+    NOVA_API bool EnsureSlangInitialized();
+    NOVA_API void ShutdownSlang();
 
 } // namespace Nova::Core::Renderer::RHI
 

@@ -57,7 +57,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         const VkResult res = vmaCreateAllocator(&allocatorInfo, &allocator);
         CheckVkResult(res);
         if (res != VK_SUCCESS) {
-            NV_LOG_ERROR("VK_MemoryAllocator::Create - vmaCreateAllocator failed");
+            NOVA_LOG_ERROR("VK_MemoryAllocator::Create - vmaCreateAllocator failed");
             return false;
         }
 

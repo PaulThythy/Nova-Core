@@ -13,7 +13,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
     /**
      * Vulkan GPU texture: asset uploads (CPU pixels) and render-graph render targets.
      */
-    class NV_API VK_Texture final : public Renderer::RHI::RHI_Texture {
+    class NOVA_API VK_Texture final : public Renderer::RHI::RHI_Texture {
     public:
         VK_Texture() = default;
         explicit VK_Texture(const Renderer::RHI::RHI_Texture& src);

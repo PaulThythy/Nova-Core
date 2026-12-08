@@ -13,7 +13,7 @@ namespace Nova::Core::Asset::Assets {
      * Shader stage loaded from a .slang file. Compiles for `compileInput.m_TargetApi`
      * (Vulkan by default). Include directories: the `Shaders/` folder of every mounted root.
      */
-    class NV_API ShaderAsset final : public Asset, public Renderer::RHI::IShaderSource {
+    class NOVA_API ShaderAsset final : public Asset, public Renderer::RHI::IShaderSource {
     public:
         ShaderAsset(std::filesystem::path shaderPath,
             Nova::Core::Renderer::RHI::RHI_ShaderCompileInput compileInput = {});

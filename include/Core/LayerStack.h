@@ -12,7 +12,7 @@
 
 namespace Nova::Core {
 
-    class NV_API LayerStack {
+    class NOVA_API LayerStack {
     public:
         LayerStack() = default;
         ~LayerStack();
@@ -67,7 +67,7 @@ namespace Nova::Core {
         std::vector<Layer*> m_Layers;
         unsigned int m_LayerInsertIndex = 0;
 
-        struct NV_API PendingTransition {
+        struct NOVA_API PendingTransition {
             Layer* from;
             Layer* to;
         };

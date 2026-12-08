@@ -10,7 +10,7 @@ namespace Nova::Core::Renderer::RHI {
 
     bool RHI_RenderGraphCompiler::Validate(const RHI_RenderGraphData& data) {
         if (data.m_Passes.empty()) {
-            NV_LOG_ERROR("RHI_RenderGraphCompiler: no passes declared");
+            NOVA_LOG_ERROR("RHI_RenderGraphCompiler: no passes declared");
             return false;
         }
 
@@ -21,7 +21,7 @@ namespace Nova::Core::Renderer::RHI {
 
         auto checkTexture = [&](RHI_TextureHandle handle, const char* passName) {
             if (!handle.IsValid() || handle.m_Index >= textureCount) {
-                NV_LOG_ERROR(("RHI_RenderGraphCompiler: invalid texture handle in pass '" +
+                NOVA_LOG_ERROR(("RHI_RenderGraphCompiler: invalid texture handle in pass '" +
                     std::string(passName) + "'").c_str());
                 return false;
             }
@@ -30,7 +30,7 @@ namespace Nova::Core::Renderer::RHI {
 
         auto checkBuffer = [&](RHI_BufferHandle handle, const char* passName) {
             if (!handle.IsValid() || handle.m_Index >= bufferCount) {
-                NV_LOG_ERROR(("RHI_RenderGraphCompiler: invalid buffer handle in pass '" +
+                NOVA_LOG_ERROR(("RHI_RenderGraphCompiler: invalid buffer handle in pass '" +
                     std::string(passName) + "'").c_str());
                 return false;
             }
@@ -51,7 +51,7 @@ namespace Nova::Core::Renderer::RHI {
 
             for (size_t dep : pass.m_DependsOn) {
                 if (dep >= passCount) {
-                    NV_LOG_ERROR(("RHI_RenderGraphCompiler: invalid dependency index in pass '" +
+                    NOVA_LOG_ERROR(("RHI_RenderGraphCompiler: invalid dependency index in pass '" +
                         pass.m_Name + "'").c_str());
                     return false;
                 }
@@ -113,7 +113,7 @@ namespace Nova::Core::Renderer::RHI {
         }
 
         if (outOrder.size() != passCount) {
-            NV_LOG_ERROR("RHI_RenderGraphCompiler: cycle detected in pass dependencies");
+            NOVA_LOG_ERROR("RHI_RenderGraphCompiler: cycle detected in pass dependencies");
             outOrder.clear();
             return false;
         }
@@ -132,7 +132,7 @@ namespace Nova::Core::Renderer::RHI {
         }
 
         if (!SortPassesTopologically(compiled.m_Data.m_Passes, compiled.m_ExecutionOrder)) {
-            NV_LOG_ERROR("RHI_RenderGraphCompiler: topological sort failed, falling back to declaration order");
+            NOVA_LOG_ERROR("RHI_RenderGraphCompiler: topological sort failed, falling back to declaration order");
             compiled.m_ExecutionOrder.resize(compiled.m_Data.m_Passes.size());
             std::iota(compiled.m_ExecutionOrder.begin(), compiled.m_ExecutionOrder.end(), size_t{ 0 });
             compiled.m_Valid = false;

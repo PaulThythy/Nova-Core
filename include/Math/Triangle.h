@@ -10,7 +10,7 @@
 
 namespace Nova::Core::Math {
 
-	struct NV_API Triangle {
+	struct NOVA_API Triangle {
 		glm::vec3 m_V0{ 0.0f };
 		glm::vec3 m_V1{ 0.0f };
 		glm::vec3 m_V2{ 0.0f };

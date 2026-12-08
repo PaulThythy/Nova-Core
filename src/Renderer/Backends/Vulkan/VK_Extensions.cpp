@@ -12,20 +12,20 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         uint32_t count = 0;
         VkResult res = vkEnumerateDeviceExtensionProperties(physicalDevice, nullptr, &count, nullptr);
         if (res != VK_SUCCESS) {
-            NV_LOG_ERROR("vkEnumerateDeviceExtensionProperties failed while logging device extensions");
+            NOVA_LOG_ERROR("vkEnumerateDeviceExtensionProperties failed while logging device extensions");
             return;
         }
 
         std::vector<VkExtensionProperties> props(count);
         res = vkEnumerateDeviceExtensionProperties(physicalDevice, nullptr, &count, props.data());
         if (res != VK_SUCCESS) {
-            NV_LOG_ERROR("vkEnumerateDeviceExtensionProperties failed (stage 2)");
+            NOVA_LOG_ERROR("vkEnumerateDeviceExtensionProperties failed (stage 2)");
             return;
         }
 
-        NV_LOG_INFO((std::string("Device supports ") + std::to_string(count) + " extensions:").c_str());
+        NOVA_LOG_INFO((std::string("Device supports ") + std::to_string(count) + " extensions:").c_str());
         for (const auto& p : props) {
-            NV_LOG_INFO((std::string("  - ") + p.extensionName +
+            NOVA_LOG_INFO((std::string("  - ") + p.extensionName +
                 " (spec " + std::to_string(p.specVersion) + ")").c_str());
         }
     }

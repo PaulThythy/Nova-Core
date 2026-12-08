@@ -18,12 +18,12 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
                 }
             }
             if (!found) {
-                NV_LOG_WARN((std::string("Validation layer not found: ") + layerName).c_str());
+                NOVA_LOG_WARN((std::string("Validation layer not found: ") + layerName).c_str());
                 return false;
             }
         }
 
-        NV_LOG_INFO("Validation layer supported.");
+        NOVA_LOG_INFO("Validation layer supported.");
         return true;
     }
 
@@ -39,16 +39,16 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         const char* prefix = "[VULKAN] ";
 
         if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) {
-            NV_LOG_ERROR((std::string(prefix) + pCallbackData->pMessage + "\n").c_str());
+            NOVA_LOG_ERROR((std::string(prefix) + pCallbackData->pMessage + "\n").c_str());
         }
         else if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT) {
-            NV_LOG_WARN((std::string(prefix) + pCallbackData->pMessage + "\n").c_str());
+            NOVA_LOG_WARN((std::string(prefix) + pCallbackData->pMessage + "\n").c_str());
         }
         else if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT) {
-            NV_LOG_INFO((std::string(prefix) + pCallbackData->pMessage + "\n").c_str());
+            NOVA_LOG_INFO((std::string(prefix) + pCallbackData->pMessage + "\n").c_str());
         }
         else {
-            NV_LOG_DEBUG((std::string(prefix) + pCallbackData->pMessage + "\n").c_str());
+            NOVA_LOG_DEBUG((std::string(prefix) + pCallbackData->pMessage + "\n").c_str());
         }
 
         return VK_FALSE;
@@ -75,7 +75,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
         // volkLoadInstance a déjà résolu vkCreateDebugUtilsMessengerEXT
         if (!vkCreateDebugUtilsMessengerEXT) {
-            NV_LOG_ERROR("vkCreateDebugUtilsMessengerEXT not loaded by volk.");
+            NOVA_LOG_ERROR("vkCreateDebugUtilsMessengerEXT not loaded by volk.");
             return false;
         }
 
@@ -85,11 +85,11 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         VkResult res = vkCreateDebugUtilsMessengerEXT(instance, &createInfo, nullptr, &s_DebugMessenger);
         if (res != VK_SUCCESS) {
             CheckVkResult(res);
-            NV_LOG_ERROR("Failed to create Vulkan debug messenger.");
+            NOVA_LOG_ERROR("Failed to create Vulkan debug messenger.");
             return false;
         }
 
-        NV_LOG_INFO("Vulkan debug messenger created.");
+        NOVA_LOG_INFO("Vulkan debug messenger created.");
         return true;
     }
 

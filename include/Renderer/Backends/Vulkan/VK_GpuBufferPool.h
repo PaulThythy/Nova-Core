@@ -27,7 +27,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
      *   `nova.material`, one element per draw call within the current frame). Not exposed
      *   on the abstract `IRenderer`; only `VK_Shaders`/`VK_PipelineCache` use it directly.
      */
-    class NV_API VK_GpuBufferPool {
+    class NOVA_API VK_GpuBufferPool {
     public:
         void Init(VkPhysicalDevice physicalDevice, VK_MemoryAllocator* allocator, uint32_t framesInFlight);
         void DestroyAll();

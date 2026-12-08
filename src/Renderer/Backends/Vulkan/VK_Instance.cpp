@@ -27,12 +27,12 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
     bool VK_Instance::CreateInstance(SDL_Window* window) {
         if (!window) {
-            NV_LOG_ERROR("CreateInstance failed: SDL window is null.");
+            NOVA_LOG_ERROR("CreateInstance failed: SDL window is null.");
             return false;
         }
 
         if (volkInitialize() != VK_SUCCESS) {
-            NV_LOG_ERROR("volkInitialize failed: Vulkan loader not found.");
+            NOVA_LOG_ERROR("volkInitialize failed: Vulkan loader not found.");
             return false;
         }
 
@@ -40,7 +40,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         Uint32 extCount = 0;
         const char* const* sdlExts = SDL_Vulkan_GetInstanceExtensions(&extCount);
         if (!sdlExts || extCount == 0) {
-            NV_LOG_ERROR((std::string("SDL_Vulkan_GetInstanceExtensions failed: ") + SDL_GetError()).c_str());
+            NOVA_LOG_ERROR((std::string("SDL_Vulkan_GetInstanceExtensions failed: ") + SDL_GetError()).c_str());
             return false;
         }
 
@@ -51,14 +51,14 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
             extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
         }
 
-        NV_LOG_INFO((std::string("SDL requires ") + std::to_string(extCount) + " instance extensions:").c_str());
+        NOVA_LOG_INFO((std::string("SDL requires ") + std::to_string(extCount) + " instance extensions:").c_str());
         for (const char* e : extensions) {
-            NV_LOG_INFO((std::string("  - ") + e).c_str());
+            NOVA_LOG_INFO((std::string("  - ") + e).c_str());
         }
 
         if (IsValidationLayersEnabled()) {
             if (!CheckValidationLayerSupport()) {
-                NV_LOG_WARN("Validation layers requested but not available. Disabling them.");
+                NOVA_LOG_WARN("Validation layers requested but not available. Disabling them.");
                 SetValidationLayersEnabled(false);
             }
         }
@@ -94,7 +94,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         VkResult res = vkCreateInstance(&ci, nullptr, &m_Instance);
         CheckVkResult(res);
         if (res != VK_SUCCESS) {
-            NV_LOG_ERROR("Failed to create Vulkan instance.");
+            NOVA_LOG_ERROR("Failed to create Vulkan instance.");
             return false;
         }
 
@@ -102,11 +102,11 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
         if (IsValidationLayersEnabled()) {
             if (!SetupDebugMessenger(m_Instance)) {
-                NV_LOG_WARN("Failed to setup Vulkan debug messenger.");
+                NOVA_LOG_WARN("Failed to setup Vulkan debug messenger.");
             }
         }
 
-        NV_LOG_INFO("Vulkan instance created.");
+        NOVA_LOG_INFO("Vulkan instance created.");
         return true;
     }
 
@@ -119,21 +119,21 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
     bool VK_Instance::CreateSurface(SDL_Window* window) {
         if (!window) {
-            NV_LOG_ERROR("CreateSurface failed: SDL window is null.");
+            NOVA_LOG_ERROR("CreateSurface failed: SDL window is null.");
             return false;
         }
 
         if (m_Instance == VK_NULL_HANDLE) {
-            NV_LOG_ERROR("CreateSurface failed: Vulkan instance not initialized.");
+            NOVA_LOG_ERROR("CreateSurface failed: Vulkan instance not initialized.");
             return false;
         }
 
         if (!SDL_Vulkan_CreateSurface(window, m_Instance, nullptr, &m_Surface)) {
-            NV_LOG_ERROR((std::string("SDL_Vulkan_CreateSurface failed: ") + SDL_GetError()).c_str());
+            NOVA_LOG_ERROR((std::string("SDL_Vulkan_CreateSurface failed: ") + SDL_GetError()).c_str());
             return false;
         }
 
-        NV_LOG_INFO("Vulkan surface created.");
+        NOVA_LOG_INFO("Vulkan surface created.");
         return true;
     }
 

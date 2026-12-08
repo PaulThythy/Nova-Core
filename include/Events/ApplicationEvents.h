@@ -10,7 +10,7 @@
 
 namespace Nova::Core::Events {
 
-    class NV_API WindowClosedEvent : public Event
+    class NOVA_API WindowClosedEvent : public Event
     {
     public:
         WindowClosedEvent() = default;
@@ -19,7 +19,7 @@ namespace Nova::Core::Events {
         EVENT_CLASS_CATEGORY(EventCategoryApplication)
     };
 
-    class NV_API WindowResizeEvent : public Event {
+    class NOVA_API WindowResizeEvent : public Event {
     public:
         WindowResizeEvent(uint32_t width, uint32_t height) : m_Width(width), m_Height(height) {}
 
@@ -36,7 +36,7 @@ namespace Nova::Core::Events {
         uint32_t m_Width, m_Height;
     };
 
-    class NV_API AppTickEvent : public Event {
+    class NOVA_API AppTickEvent : public Event {
     public:
         AppTickEvent() = default;
 
@@ -44,7 +44,7 @@ namespace Nova::Core::Events {
         EVENT_CLASS_CATEGORY(EventCategoryApplication)
     };
 
-    class NV_API AppUpdateEvent : public Event {
+    class NOVA_API AppUpdateEvent : public Event {
     public:
         AppUpdateEvent() = default;
 
@@ -52,7 +52,7 @@ namespace Nova::Core::Events {
         EVENT_CLASS_CATEGORY(EventCategoryApplication)
     };
 
-    class NV_API AppRenderEvent : public Event {
+    class NOVA_API AppRenderEvent : public Event {
     public:
         AppRenderEvent() = default;
 
@@ -60,7 +60,7 @@ namespace Nova::Core::Events {
         EVENT_CLASS_CATEGORY(EventCategoryApplication)
     };
 
-    class NV_API ImGuiPanelResizeEvent : public Event {
+    class NOVA_API ImGuiPanelResizeEvent : public Event {
     public:
         ImGuiPanelResizeEvent(const std::string& panelName, float width, float height): m_PanelName(panelName), m_Width(width), m_Height(height) {}
 

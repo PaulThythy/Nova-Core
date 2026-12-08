@@ -26,7 +26,7 @@ namespace Nova::Core::Renderer::RHI {
         Immediate
     };
 
-    struct NV_API RHI_SwapchainDesc {
+    struct NOVA_API RHI_SwapchainDesc {
         /** Target window (e.g. `Application::GetWindow().GetSDLWindow()`); required to create a surface. */
         SDL_Window* m_Window = nullptr;
         uint32_t m_FramesInFlight = 3;
@@ -42,7 +42,7 @@ namespace Nova::Core::Renderer::RHI {
         UInt32
     };
 
-    struct NV_API RHI_DrawCommand {
+    struct NOVA_API RHI_DrawCommand {
         std::shared_ptr<Renderer::RHI::RHI_Mesh> m_Mesh;
         RHI_PrimitiveTopology m_Topology = RHI_PrimitiveTopology::Triangles;
         uint32_t m_VertexCount = 0;
@@ -51,7 +51,7 @@ namespace Nova::Core::Renderer::RHI {
         uint32_t m_FirstInstance = 0;
     };
 
-    struct NV_API RHI_DrawIndexedCommand {
+    struct NOVA_API RHI_DrawIndexedCommand {
         std::shared_ptr<Renderer::RHI::RHI_Mesh> m_Mesh;
         RHI_PrimitiveTopology m_Topology = RHI_PrimitiveTopology::Triangles;
         RHI_IndexType m_IndexType = RHI_IndexType::UInt32;
@@ -62,7 +62,7 @@ namespace Nova::Core::Renderer::RHI {
         uint32_t m_FirstInstance = 0;
     };
 
-    class NV_API IRenderer {
+    class NOVA_API IRenderer {
     public:
         virtual ~IRenderer() = default;
 

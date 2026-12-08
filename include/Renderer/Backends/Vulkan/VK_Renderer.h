@@ -22,7 +22,7 @@
 
 namespace Nova::Core::Renderer::Backends::Vulkan {
 
-    class NV_API VK_Renderer final : public RHI::IRenderer {
+    class NOVA_API VK_Renderer final : public RHI::IRenderer {
     public:
         VK_Renderer() = default;
         ~VK_Renderer() override = default;

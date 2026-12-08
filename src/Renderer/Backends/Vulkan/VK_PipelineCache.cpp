@@ -169,16 +169,16 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         RHI::RHI_ShaderCompileResult& fragOut)
     {
         if (!desc.m_Vertex) {
-            NV_LOG_WARN("VK_PipelineCache: RegisterShader requires a vertex ShaderAsset.");
+            NOVA_LOG_WARN("VK_PipelineCache: RegisterShader requires a vertex ShaderAsset.");
             return false;
         }
         if (!desc.m_DepthOnly && !desc.m_Fragment) {
-            NV_LOG_WARN("VK_PipelineCache: RegisterShader requires vertex and fragment ShaderAssets.");
+            NOVA_LOG_WARN("VK_PipelineCache: RegisterShader requires vertex and fragment ShaderAssets.");
             return false;
         }
 
         if (!desc.m_Vertex->Compile()) {
-            NV_LOG_WARN(("VK_PipelineCache: vertex compile failed:\n" + desc.m_Vertex->GetLastLog()).c_str());
+            NOVA_LOG_WARN(("VK_PipelineCache: vertex compile failed:\n" + desc.m_Vertex->GetLastLog()).c_str());
             return false;
         }
 
@@ -191,7 +191,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
         if (desc.m_Fragment) {
             if (!desc.m_Fragment->Compile()) {
-                NV_LOG_WARN(("VK_PipelineCache: fragment compile failed:\n" + desc.m_Fragment->GetLastLog()).c_str());
+                NOVA_LOG_WARN(("VK_PipelineCache: fragment compile failed:\n" + desc.m_Fragment->GetLastLog()).c_str());
                 return false;
             }
             fragOut.m_Success = true;
@@ -370,7 +370,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
                 DestroyEntry(entry);
                 entry = std::move(rebuilt);
                 anyChanged = true;
-                NV_LOG_INFO(("VK_PipelineCache: hot-reloaded pipeline '" + entry.desc.m_Name + "'").c_str());
+                NOVA_LOG_INFO(("VK_PipelineCache: hot-reloaded pipeline '" + entry.desc.m_Name + "'").c_str());
             }
         }
         return anyChanged;
@@ -509,7 +509,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
             return false;
 
         if (!entry.desc.m_Compute->Compile()) {
-            NV_LOG_WARN(("VK_PipelineCache: compute compile failed:\n" + entry.desc.m_Compute->GetLastLog()).c_str());
+            NOVA_LOG_WARN(("VK_PipelineCache: compute compile failed:\n" + entry.desc.m_Compute->GetLastLog()).c_str());
             return false;
         }
 
@@ -535,7 +535,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
                 device, m_DescriptorPool, reflForVk, pushStages,
                 entry.setLayouts, entry.descriptorSets, entry.pipelineLayout)) {
             computeModule.Destroy();
-            NV_LOG_WARN(("VK_PipelineCache: compute shader '" + entry.desc.m_Name
+            NOVA_LOG_WARN(("VK_PipelineCache: compute shader '" + entry.desc.m_Name
                 + "' failed to create descriptor/pipeline layout resources").c_str());
             return false;
         }

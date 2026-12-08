@@ -7,7 +7,7 @@
 
 namespace Nova::Core::Math {
 
-	struct NV_API Ray {
+	struct NOVA_API Ray {
 		glm::vec3 m_Origin{ 0.0f };
 		glm::vec3 m_Direction{ 0.0f, 0.0f, -1.0f }; // Expected unit length for distance queries.
 

@@ -10,7 +10,7 @@
 
 namespace Nova::Core::Scene::Components {
 
-	struct NV_API TransformComponent {
+	struct NOVA_API TransformComponent {
 		glm::vec3 m_Translation{ 0.0f, 0.0f, 0.0f };
 		glm::vec3 m_Rotation{ 0.0f, 0.0f, 0.0f };
 		glm::vec3 m_Scale{ 1.0f, 1.0f, 1.0f };

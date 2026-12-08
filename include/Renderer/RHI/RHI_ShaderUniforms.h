@@ -48,7 +48,7 @@ namespace Nova::Core::Renderer::RHI {
      * Uploaded via vkCmdPushConstants every ApplyParameters when the shader reflects them.
      * Must stay within the Vulkan minimum maxPushConstantsSize (128 bytes).
      */
-    struct NV_API FrameUniforms {
+    struct NOVA_API FrameUniforms {
         alignas(16) glm::vec3 m_Resolution{ 0.0f, 0.0f, 0.0f };
         alignas(4)  float     m_PadAfterRes{ 0.0f };
         alignas(4)  float     m_Time{ 0.0f };
@@ -62,7 +62,7 @@ namespace Nova::Core::Renderer::RHI {
     static_assert(sizeof(FrameUniforms) <= 128, "FrameUniforms exceeds Vulkan min maxPushConstantsSize");
 
     /** Camera matrices + world-space position (`CameraGPU` in NovaUniforms.slang). */
-    struct NV_API CameraGPU {
+    struct NOVA_API CameraGPU {
         alignas(16) glm::mat4 m_View{ 1.0f };
         alignas(16) glm::mat4 m_Proj{ 1.0f };
         alignas(16) glm::mat4 m_ViewProj{ 1.0f };
@@ -73,7 +73,7 @@ namespace Nova::Core::Renderer::RHI {
 
     /** Scene-level data: camera + light count. Uploaded by AppRenderer::PushSceneUniforms.
      *  `m_LightIndex` selects the active light for the shadow pass (ignored by lit scene). */
-    struct NV_API SceneUniforms {
+    struct NOVA_API SceneUniforms {
         CameraGPU m_Camera{};
         alignas(4) int m_LightCount{ 0 };
         alignas(4) int m_LightIndex{ 0 };
@@ -84,7 +84,7 @@ namespace Nova::Core::Renderer::RHI {
      * Instanced shaders index it with SV_VulkanInstanceID, which includes the draw's
      * firstInstance: a draw covers elements [firstInstance, firstInstance + instanceCount).
      */
-    struct NV_API InstanceGPU {
+    struct NOVA_API InstanceGPU {
         alignas(16) glm::mat4 m_Model{ 1.0f };
         alignas(4)  uint32_t  m_MaterialIndex{ 0 }; // element of `nova.materials`
         alignas(4)  uint32_t  m_Pad0{ 0 };
@@ -94,7 +94,7 @@ namespace Nova::Core::Renderer::RHI {
     static_assert(sizeof(InstanceGPU) == 80, "InstanceGPU must match the std430 stride of InstanceGPU in NovaUniforms.slang");
 
     /** GPU light element for `StructuredBuffer<LightGPU> nova.scene.lights` (std430). */
-    struct NV_API LightGPU {
+    struct NOVA_API LightGPU {
         alignas(4)  int       m_Type{ 0 };           // 0=Directional, 1=Point, 2=Spot
         alignas(4)  int       m_CastShadow{ 0 };
         alignas(4)  int       m_ShadowMapIndex{ -1 };
@@ -112,7 +112,7 @@ namespace Nova::Core::Renderer::RHI {
         alignas(16) glm::mat4 m_LightViewProj{ 1.0f };
     };
 
-    struct NV_API MaterialGPU {
+    struct NOVA_API MaterialGPU {
         alignas(4)  float       m_Base{ 0.8f };
         alignas(16) glm::vec3   m_BaseColor{ 1.0f, 1.0f, 1.0f };
         alignas(4)  float       m_DiffuseRoughness{ 0.0f };
@@ -154,7 +154,7 @@ namespace Nova::Core::Renderer::RHI {
      * GPU handles for `SceneParameterBlock` (`nova.scene.*`): scene UBO + lights SSBO.
      * Uploaded by the app (`PushSceneUniforms` / `UploadLights`), not rewritten per draw.
      */
-    struct NV_API RHI_SceneParameterBlock {
+    struct NOVA_API RHI_SceneParameterBlock {
         RHI_GpuBufferHandle m_Uniforms; // ConstantBuffer<SceneUniforms> scene.uniforms;
         RHI_GpuBufferHandle m_Lights;   // StructuredBuffer<LightGPU> scene.lights;
 
@@ -175,7 +175,7 @@ namespace Nova::Core::Renderer::RHI {
      * (one InstanceGPU per instance, materials referenced by index); the app uploads them once
      * per frame and grows them with EnsureGpuBufferCapacity.
      */
-    struct NV_API RHI_EngineParameterBlock {
+    struct NOVA_API RHI_EngineParameterBlock {
         RHI_SceneParameterBlock m_Scene;
         RHI_GpuBufferHandle     m_Material;  // ConstantBuffer<MaterialGPU> material (legacy);
         RHI_GpuBufferHandle     m_Instances; // StructuredBuffer<InstanceGPU> instances;

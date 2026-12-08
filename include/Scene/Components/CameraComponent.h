@@ -8,7 +8,7 @@
 
 namespace Nova::Core::Scene::Components {
 
-    struct NV_API CameraComponent {
+    struct NOVA_API CameraComponent {
         std::shared_ptr<Math::Camera> m_Camera;
         bool m_IsPrimary = false;
 

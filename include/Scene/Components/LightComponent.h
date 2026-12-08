@@ -8,7 +8,7 @@
 
 namespace Nova::Core::Scene::Components {
 
-    struct NV_API LightComponent {
+    struct NOVA_API LightComponent {
         std::shared_ptr<Math::Light> m_Light;
 
         LightComponent() = default;

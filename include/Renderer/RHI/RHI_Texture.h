@@ -13,7 +13,7 @@ namespace Nova::Core::Renderer::RHI {
      * CPU-side texture (pixels in system memory), analogous to `RHI_Mesh`.
      * Upload to GPU via `IRenderer::GetOrUploadTexture` (backend returns a cached GPU subclass).
      */
-    struct NV_API RHI_Texture {
+    struct NOVA_API RHI_Texture {
         RHI_Texture() = default;
         RHI_Texture(uint32_t width, uint32_t height, Nova::Core::Buffer rgbaPixels, bool createImGuiID = true)
             : m_Width(width),

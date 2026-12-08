@@ -11,7 +11,7 @@
 namespace Nova::Core::Math {
 
 	/** Plane equation: dot(m_Normal, P) + m_Distance = 0. Normal should be unit length. */
-	struct NV_API Plane {
+	struct NOVA_API Plane {
 		glm::vec3 m_Normal{ 0.0f, 1.0f, 0.0f };
 		float m_Distance = 0.0f;
 

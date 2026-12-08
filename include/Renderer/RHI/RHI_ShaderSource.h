@@ -14,7 +14,7 @@ namespace Nova::Core::Renderer::RHI {
      * One compilable shader stage, as seen by the render graph and backends.
      * Implemented by Asset::Assets::ShaderAsset; keeps the RHI free of any Asset dependency.
      */
-    class NV_API IShaderSource {
+    class NOVA_API IShaderSource {
     public:
         virtual ~IShaderSource() = default;
 

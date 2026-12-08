@@ -20,7 +20,7 @@
 
 namespace Nova::Core::Asset {
 
-	class NV_API AssetManager final {
+	class NOVA_API AssetManager final {
 	public:
 		static AssetManager& Get() {
 			static AssetManager s_Instance;
@@ -43,7 +43,7 @@ namespace Nova::Core::Asset {
 					if (std::dynamic_pointer_cast<T>(itA->second))
 						return AssetHandle<T>{ id };
 
-					NV_ASSERT_MSG(false, "AssetManager::Acquire requested the same path with a different asset type.");
+					NOVA_ASSERT_MSG(false, "AssetManager::Acquire requested the same path with a different asset type.");
 					return AssetHandle<T>{};
 				}
 			}

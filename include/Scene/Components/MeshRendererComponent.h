@@ -7,7 +7,7 @@
 namespace Nova::Core::Scene::Components {
 
 	/** GPU draw data. Mesh geometry comes from MeshComponent on the same entity. */
-	struct NV_API MeshRendererComponent {
+	struct NOVA_API MeshRendererComponent {
 		Renderer::RHI::MaterialGPU m_Material{};
 
 		MeshRendererComponent() = default;

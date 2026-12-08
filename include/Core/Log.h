@@ -10,7 +10,7 @@
 
 namespace Nova::Core {
 
-    struct NV_API Log {
+    struct NOVA_API Log {
         
         enum class Level {
             TRACE = 0,
@@ -76,61 +76,61 @@ namespace Nova::Core {
 //   MinSizeRel     -> ERROR+
 //   Dist           -> none (shipping; no console output)
 #if defined(NOVA_DIST)
-    #define NV_LOG_ACTIVE_LEVEL 6
+    #define NOVA_LOG_ACTIVE_LEVEL 6
 #elif defined(NOVA_MINSIZEREL)
-    #define NV_LOG_ACTIVE_LEVEL 4
+    #define NOVA_LOG_ACTIVE_LEVEL 4
 #elif defined(NOVA_RELEASE)
-    #define NV_LOG_ACTIVE_LEVEL 3
+    #define NOVA_LOG_ACTIVE_LEVEL 3
 #elif defined(NOVA_RELWITHDEBINFO)
-    #define NV_LOG_ACTIVE_LEVEL 2
+    #define NOVA_LOG_ACTIVE_LEVEL 2
 #else
-    #define NV_LOG_ACTIVE_LEVEL 0
+    #define NOVA_LOG_ACTIVE_LEVEL 0
 #endif
 
-#if NV_LOG_ACTIVE_LEVEL <= 0
-    #define NV_LOG_TRACE(message, ...) Nova::Core::Log::Get().Trace(message, ##__VA_ARGS__)
+#if NOVA_LOG_ACTIVE_LEVEL <= 0
+    #define NOVA_LOG_TRACE(message, ...) Nova::Core::Log::Get().Trace(message, ##__VA_ARGS__)
 #else
-    #define NV_LOG_TRACE(message, ...) do { (void)sizeof(message); } while (0)
+    #define NOVA_LOG_TRACE(message, ...) do { (void)sizeof(message); } while (0)
 #endif
 
-#if NV_LOG_ACTIVE_LEVEL <= 1
-    #define NV_LOG_DEBUG(message, ...) Nova::Core::Log::Get().Debug(message, ##__VA_ARGS__)
+#if NOVA_LOG_ACTIVE_LEVEL <= 1
+    #define NOVA_LOG_DEBUG(message, ...) Nova::Core::Log::Get().Debug(message, ##__VA_ARGS__)
 #else
-    #define NV_LOG_DEBUG(message, ...) do { (void)sizeof(message); } while (0)
+    #define NOVA_LOG_DEBUG(message, ...) do { (void)sizeof(message); } while (0)
 #endif
 
-#if NV_LOG_ACTIVE_LEVEL <= 2
-    #define NV_LOG_INFO(message, ...)  Nova::Core::Log::Get().Info(message, ##__VA_ARGS__)
+#if NOVA_LOG_ACTIVE_LEVEL <= 2
+    #define NOVA_LOG_INFO(message, ...)  Nova::Core::Log::Get().Info(message, ##__VA_ARGS__)
 #else
-    #define NV_LOG_INFO(message, ...)  do { (void)sizeof(message); } while (0)
+    #define NOVA_LOG_INFO(message, ...)  do { (void)sizeof(message); } while (0)
 #endif
 
-#if NV_LOG_ACTIVE_LEVEL <= 3
-    #define NV_LOG_WARN(message, ...)  Nova::Core::Log::Get().Warn(message, ##__VA_ARGS__)
+#if NOVA_LOG_ACTIVE_LEVEL <= 3
+    #define NOVA_LOG_WARN(message, ...)  Nova::Core::Log::Get().Warn(message, ##__VA_ARGS__)
 #else
-    #define NV_LOG_WARN(message, ...)  do { (void)sizeof(message); } while (0)
+    #define NOVA_LOG_WARN(message, ...)  do { (void)sizeof(message); } while (0)
 #endif
 
-#if NV_LOG_ACTIVE_LEVEL <= 4
-    #define NV_LOG_ERROR(message) Nova::Core::Log::Get().Error(message, __FILE__, __LINE__)
+#if NOVA_LOG_ACTIVE_LEVEL <= 4
+    #define NOVA_LOG_ERROR(message) Nova::Core::Log::Get().Error(message, __FILE__, __LINE__)
 #else
-    #define NV_LOG_ERROR(message) do { (void)sizeof(message); } while (0)
+    #define NOVA_LOG_ERROR(message) do { (void)sizeof(message); } while (0)
 #endif
 
-#if NV_LOG_ACTIVE_LEVEL <= 5
-    #define NV_LOG_FATAL(message) Nova::Core::Log::Get().Fatal(message, __FILE__, __LINE__)
+#if NOVA_LOG_ACTIVE_LEVEL <= 5
+    #define NOVA_LOG_FATAL(message) Nova::Core::Log::Get().Fatal(message, __FILE__, __LINE__)
 #else
-    #define NV_LOG_FATAL(message) do { (void)sizeof(message); } while (0)
+    #define NOVA_LOG_FATAL(message) do { (void)sizeof(message); } while (0)
 #endif
 
-#define NV_LOG_OBJECT_CREATED(type, name)    NV_LOG_DEBUG(std::string("Created ") + (type) + ": " + (name))
-#define NV_LOG_OBJECT_DESTROYED(type, name)  NV_LOG_DEBUG(std::string("Destroyed ") + (type) + ": " + (name))
+#define NOVA_LOG_OBJECT_CREATED(type, name)    NOVA_LOG_DEBUG(std::string("Created ") + (type) + ": " + (name))
+#define NOVA_LOG_OBJECT_DESTROYED(type, name)  NOVA_LOG_DEBUG(std::string("Destroyed ") + (type) + ": " + (name))
 
 #define LOG_PERF_START(operation) auto _perf_start_##operation = std::chrono::high_resolution_clock::now()
 #define LOG_PERF_END(operation) do { \
     auto _perf_end = std::chrono::high_resolution_clock::now(); \
     auto _perf_duration = std::chrono::duration<float, std::milli>(_perf_end - _perf_start_##operation); \
-    NV_LOG_DEBUG(#operation " took " + std::to_string(_perf_duration.count()) + "ms", "Performance"); \
+    NOVA_LOG_DEBUG(#operation " took " + std::to_string(_perf_duration.count()) + "ms", "Performance"); \
 } while(0)
 
 } // namespace Nova::Core

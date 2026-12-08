@@ -34,7 +34,7 @@ namespace Nova::Core::Asset::Assets {
         constexpr UUID Plane    = 6;
     }
 
-    struct NV_API MeshAssetDesc {
+    struct NOVA_API MeshAssetDesc {
         // Cube
         float m_HalfExtent = 0.5f;
 
@@ -65,7 +65,7 @@ namespace Nova::Core::Asset::Assets {
         uint32_t m_AABBTreeDepth = 4;
     };
 
-    class NV_API MeshAsset final : public Asset {
+    class NOVA_API MeshAsset final : public Asset {
     public:
         /**
          * `Engine://Primitives/<Name>` gets the primitive's fixed AssetID (stable across runs);

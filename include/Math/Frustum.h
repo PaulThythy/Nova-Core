@@ -19,7 +19,7 @@ namespace Nova::Core::Math {
 		Count
 	};
 
-	struct NV_API Frustum {
+	struct NOVA_API Frustum {
 		Plane m_Planes[static_cast<int>(FrustumPlane::Count)];
 
 		/** Extract frustum planes from a view-projection matrix (row-major glm layout). */

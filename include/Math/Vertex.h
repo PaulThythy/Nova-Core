@@ -7,7 +7,7 @@
 
 namespace Nova::Core::Math {
 
-	struct NV_API Vertex {
+	struct NOVA_API Vertex {
 		glm::vec3 m_Position{ 0.0f, 0.0f, 0.0f };
 		glm::vec3 m_Normal{ 0.0f, 1.0f, 0.0f };
 		glm::vec2 m_TexCoord{ 0.0f, 0.0f };

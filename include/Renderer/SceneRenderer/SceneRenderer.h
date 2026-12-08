@@ -19,7 +19,7 @@ namespace Nova::Core::Scene {
 
 namespace Nova::Core::Renderer {
 
-    struct NV_API SceneRendererDesc {
+    struct NOVA_API SceneRendererDesc {
         uint32_t m_Width = 1280;
         uint32_t m_Height = 720;
         /** Non-owning; each extension must outlive the SceneRenderer. */
@@ -36,7 +36,7 @@ namespace Nova::Core::Renderer {
      *   renderer.RenderFrame();
      *   renderer.EndFrame();
      */
-    class NV_API SceneRenderer {
+    class NOVA_API SceneRenderer {
     public:
         SceneRenderer() = default;
         ~SceneRenderer();

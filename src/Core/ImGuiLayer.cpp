@@ -46,7 +46,7 @@ namespace Nova::Core {
         ShutdownPlatformBackend();
         SDL_Window* sdlWindow = m_Window.GetSDLWindow();
         if (!sdlWindow) {
-            NV_LOG_WARN("ImGuiLayer: cannot init platform backend — SDL window is null");
+            NOVA_LOG_WARN("ImGuiLayer: cannot init platform backend — SDL window is null");
             return;
         }
         ImGui_ImplSDL3_InitForOther(sdlWindow);
@@ -56,7 +56,7 @@ namespace Nova::Core {
     void ImGuiLayer::SetImGuiBackend(GraphicsAPI api) {
         if (m_IsRendererInitialized) {
             if (m_GraphicsAPI == api) {
-                NV_LOG_WARN("ImGui backend already initialized");
+                NOVA_LOG_WARN("ImGui backend already initialized");
                 return;
             }
             DestroyImGuiBackend(m_GraphicsAPI);
@@ -72,15 +72,15 @@ namespace Nova::Core {
                 ImGui_ImplSDL3_InitForSDLRenderer(m_Window.GetSDLWindow(), m_Window.GetSDLRenderer());
                 ImGui_ImplSDLRenderer3_Init(m_Window.GetSDLRenderer());
                 m_IsRendererInitialized = true;
-                NV_LOG_INFO("ImGui SDLRenderer3 backend initialized");
+                NOVA_LOG_INFO("ImGui SDLRenderer3 backend initialized");
                 break;
             case GraphicsAPI::Vulkan:
                 // Platform/renderer init is completed by SetVulkanInitInfo() once
                 // the Vulkan device + descriptor pool exist.
-                NV_LOG_INFO("ImGui Vulkan backend selected; waiting for SetVulkanInitInfo()");
+                NOVA_LOG_INFO("ImGui Vulkan backend selected; waiting for SetVulkanInitInfo()");
                 break;
             default:
-                NV_LOG_ERROR("Unsupported Graphics API");
+                NOVA_LOG_ERROR("Unsupported Graphics API");
                 break;
         }
     }
@@ -125,7 +125,7 @@ namespace Nova::Core {
     void ImGuiLayer::SetVulkanInitInfo(const ImGui_ImplVulkan_InitInfo& info) {
         if (m_IsRendererInitialized) {
             if (m_GraphicsAPI == GraphicsAPI::Vulkan) {
-                NV_LOG_WARN("ImGui Vulkan backend already initialized");
+                NOVA_LOG_WARN("ImGui Vulkan backend already initialized");
                 return;
             }
             DestroyImGuiBackend(m_GraphicsAPI);
@@ -139,7 +139,7 @@ namespace Nova::Core {
         ImGui_ImplVulkan_Init(&m_VulkanInitInfo);
 
         m_IsRendererInitialized = true;
-        NV_LOG_INFO("ImGui Vulkan backend initialized");
+        NOVA_LOG_INFO("ImGui Vulkan backend initialized");
     }
 
     void ImGuiLayer::OnDetach() {
@@ -203,7 +203,7 @@ namespace Nova::Core {
                     ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), m_CurrentCommandBuffer);
                 }
                 else {
-                    NV_LOG_ERROR("Vulkan Command Buffer not set for ImGuiLayer!");
+                    NOVA_LOG_ERROR("Vulkan Command Buffer not set for ImGuiLayer!");
                 }
                 // Secondary viewports are rendered after the main CB submit
                 // (see RenderPlatformWindows) so they can sample this frame's textures.

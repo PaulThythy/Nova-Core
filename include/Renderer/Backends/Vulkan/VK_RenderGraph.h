@@ -17,7 +17,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
     class VK_Renderer;
 
-    class NV_API VK_RenderGraph final : public RHI::IRenderGraph {
+    class NOVA_API VK_RenderGraph final : public RHI::IRenderGraph {
     public:
         explicit VK_RenderGraph(RHI::RHI_CompiledRenderGraph compiled);
         ~VK_RenderGraph() override { Destroy(); }

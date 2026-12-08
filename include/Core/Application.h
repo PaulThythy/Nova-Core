@@ -23,12 +23,12 @@ namespace Nova::Core {
 
         const char* operator[](int index) const
         {
-            NV_ASSERT(index < Count);
+            NOVA_ASSERT(index < Count);
             return Args[index];
         }
     };
 
-    class NV_API Application {
+    class NOVA_API Application {
     public:
         explicit Application(const Window::WindowDesc& windowDesc);
         ~Application();
@@ -36,17 +36,17 @@ namespace Nova::Core {
         void Run();
 
         Window& GetWindow() {
-            NV_ASSERT_MSG(m_Window, "Application window is not initialized.");
+            NOVA_ASSERT_MSG(m_Window, "Application window is not initialized.");
             return *m_Window;
         }
         LayerStack& GetLayerStack() { return m_LayerStack; }
         ImGuiLayer& GetImGuiLayer() {
-            NV_ASSERT_MSG(m_ImGuiLayer, "ImGui layer is not initialized.");
+            NOVA_ASSERT_MSG(m_ImGuiLayer, "ImGui layer is not initialized.");
             return *m_ImGuiLayer;
         }
 
         static Application& Get() {
-            NV_ASSERT_MSG(s_Instance, "Application instance is not initialized.");
+            NOVA_ASSERT_MSG(s_Instance, "Application instance is not initialized.");
             return *s_Instance;
         }
 

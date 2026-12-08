@@ -11,7 +11,7 @@
 
 namespace Nova::Core::Math {
 
-    enum class NV_API LightType {
+    enum class NOVA_API LightType {
         Directional = 0,
         Point = 1,
         Spot = 2
@@ -44,7 +44,7 @@ namespace Nova::Core::Math {
         return std::max(upAmount, minFactor);
     }
 
-    struct NV_API Light {
+    struct NOVA_API Light {
         LightType m_Type = LightType::Directional;
         glm::vec3 m_Color = glm::vec3(1.0f);
         float m_Intensity = 1.0f;

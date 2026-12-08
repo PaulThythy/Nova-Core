@@ -51,7 +51,7 @@ namespace Nova::Core::Asset::Assets {
         m_Primitive = MeshPrimitive::Unknown;
 
         if (!LoadFromPath()) {
-            NV_LOG_WARN(("MeshAsset load failed: " + m_Path.generic_string()).c_str());
+            NOVA_LOG_WARN(("MeshAsset load failed: " + m_Path.generic_string()).c_str());
             return false;
         }
 
@@ -101,7 +101,7 @@ namespace Nova::Core::Asset::Assets {
         if (IsEnginePrimitivePath(m_Path, &primitiveName)) {
             m_Primitive = PrimitiveFromName(primitiveName);
             if (m_Primitive == MeshPrimitive::Unknown) {
-                NV_LOG_WARN(("MeshAsset: unknown primitive '" + primitiveName + "'").c_str());
+                NOVA_LOG_WARN(("MeshAsset: unknown primitive '" + primitiveName + "'").c_str());
                 return false;
             }
             return LoadPrimitive(m_Primitive);
@@ -127,7 +127,7 @@ namespace Nova::Core::Asset::Assets {
         const aiScene* scene = importer.ReadFile(GetResolvedPath().string(), flags);
         if (!scene || !scene->mRootNode || (scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE) || scene->mNumMeshes == 0) {
             const char* err = importer.GetErrorString();
-            NV_LOG_WARN(("MeshAsset Assimp failed for '" + m_Path.generic_string() + "': " +
+            NOVA_LOG_WARN(("MeshAsset Assimp failed for '" + m_Path.generic_string() + "': " +
                          (err && err[0] ? err : "unknown")).c_str());
             return false;
         }
@@ -232,7 +232,7 @@ namespace Nova::Core::Asset::Assets {
         }
 
         if (vertices.empty() || indices.empty()) {
-            NV_LOG_WARN(("MeshAsset: no geometry in '" + m_Path.generic_string() + "'").c_str());
+            NOVA_LOG_WARN(("MeshAsset: no geometry in '" + m_Path.generic_string() + "'").c_str());
             return false;
         }
 

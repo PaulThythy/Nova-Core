@@ -11,7 +11,7 @@ struct SDL_Window;
 
 namespace Nova::Core::Renderer::Backends::Vulkan {
 
-    class NV_API VK_Instance {
+    class NOVA_API VK_Instance {
     public:
         VK_Instance() = default;
         ~VK_Instance() = default;

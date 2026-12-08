@@ -6,7 +6,7 @@
 
 namespace Nova::Core::Scene::Components {
 
-	struct NV_API IDComponent {
+	struct NOVA_API IDComponent {
 		UUID m_ID = 0;
 
 		IDComponent() = default;

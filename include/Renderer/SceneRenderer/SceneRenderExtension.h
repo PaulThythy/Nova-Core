@@ -20,7 +20,7 @@ namespace Nova::Core::Scene {
 namespace Nova::Core::Renderer {
 
     /** Render targets owned by the SceneRenderer graph, shared with extensions. */
-    struct NV_API SceneRenderTargets {
+    struct NOVA_API SceneRenderTargets {
         RHI::RHI_TextureHandle m_Color{};
         RHI::RHI_TextureHandle m_Depth{};
         RHI::RHI_TextureHandle m_ShadowMaps{};
@@ -28,13 +28,13 @@ namespace Nova::Core::Renderer {
         uint32_t m_Height = 0;
     };
 
-    struct NV_API SceneFrameTiming {
+    struct NOVA_API SceneFrameTiming {
         float m_ElapsedTime = 0.0f;
         float m_DeltaTime = 0.0f;
     };
 
     /** Per-frame state handed to extensions while the SceneRenderer prepares a frame. */
-    class NV_API SceneRenderFrame {
+    class NOVA_API SceneRenderFrame {
     public:
         SceneRenderFrame(const Scene::Scene& scene,
                          const Math::Camera& camera,
@@ -78,7 +78,7 @@ namespace Nova::Core::Renderer {
      * Pass order: Shadow, Clear, [SetupPassesBeforeScene], Scene, [SetupPassesAfterScene], UI.
      * Color/depth are cleared by the engine: extension passes should Read + Write them.
      */
-    class NV_API ISceneRenderExtension {
+    class NOVA_API ISceneRenderExtension {
     public:
         virtual ~ISceneRenderExtension() = default;
 

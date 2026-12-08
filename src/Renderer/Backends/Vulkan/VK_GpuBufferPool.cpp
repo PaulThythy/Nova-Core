@@ -73,7 +73,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         usage |= isConstantBuffer ? VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT : VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
 
         if (!m_Allocator->CreateBuffer(totalSize, usage, VK_MemoryLocation::CpuReadWrite, entry.m_Buffer)) {
-            NV_LOG_ERROR(std::string("VK_GpuBufferPool - failed to allocate buffer '") + entry.m_DebugName + "'");
+            NOVA_LOG_ERROR(std::string("VK_GpuBufferPool - failed to allocate buffer '") + entry.m_DebugName + "'");
             return false;
         }
 
@@ -134,7 +134,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
         VkDeviceSize writeSize = static_cast<VkDeviceSize>(size);
         if (offsetInRegion + writeSize > entry->m_FrameRegionStride) {
             if (!entry->m_WarnedOverflow) {
-                NV_LOG_WARN(std::string("VK_GpuBufferPool::Update - write past the end of '") + entry->m_DebugName
+                NOVA_LOG_WARN(std::string("VK_GpuBufferPool::Update - write past the end of '") + entry->m_DebugName
                     + "' clamped (grow the buffer first)");
                 entry->m_WarnedOverflow = true;
             }
@@ -174,7 +174,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
 
         VkDeviceSize& cursor = entry->m_DynamicCursor[slot];
         if (cursor + static_cast<VkDeviceSize>(size) > entry->m_FrameRegionStride) {
-            NV_LOG_WARN(std::string("VK_GpuBufferPool::WriteNextDynamicElement - ring buffer overflow ('") + entry->m_DebugName + "')");
+            NOVA_LOG_WARN(std::string("VK_GpuBufferPool::WriteNextDynamicElement - ring buffer overflow ('") + entry->m_DebugName + "')");
             return FrameBase(*entry, currentFrame);
         }
 

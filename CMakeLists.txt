@@ -100,16 +100,16 @@ endif()
 
 target_compile_definitions(Nova-Core
     PUBLIC
-        $<$<BOOL:${BUILD_SHARED_LIBS}>:NV_BUILD_SHARED>
+        $<$<BOOL:${BUILD_SHARED_LIBS}>:NOVA_BUILD_SHARED>
     PRIVATE
-        $<$<BOOL:${BUILD_SHARED_LIBS}>:NV_CORE_EXPORTS>
+        $<$<BOOL:${BUILD_SHARED_LIBS}>:NOVA_CORE_EXPORTS>
 )
 
 target_compile_definitions(Nova-Core
     PRIVATE
         NOVA_CORE_ROOT_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"
     PUBLIC
-        $<$<CONFIG:Debug>:NV_ENABLE_ASSERTS>
+        $<$<CONFIG:Debug>:NOVA_ENABLE_ASSERTS>
 )
 
 # Unit tests (doctest vendor is pulled in only when this or NOVA_BUILD_TESTS is ON).

@@ -7,7 +7,7 @@
 
 namespace Nova::Core::Scene::Components {
 
-	struct NV_API NameComponent {
+	struct NOVA_API NameComponent {
 		std::string m_Name;
 
 		NameComponent() = default;

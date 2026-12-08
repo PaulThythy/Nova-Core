@@ -16,7 +16,7 @@
 
 namespace Nova::Core {
 
-    class NV_API ImGuiLayer : public Layer {
+    class NOVA_API ImGuiLayer : public Layer {
     public:
         explicit ImGuiLayer(Window& window);
         ~ImGuiLayer() = default;

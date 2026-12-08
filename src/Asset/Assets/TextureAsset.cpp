@@ -30,7 +30,7 @@ namespace Nova::Core::Asset::Assets {
         stbi_uc* data = stbi_load(pathStr.c_str(), &w, &h, &n, desiredChannels);
         if (!data) {
             const char* reason = stbi_failure_reason();
-            NV_LOG_WARN(("TextureAsset::Load failed for '" + pathStr + "': " +
+            NOVA_LOG_WARN(("TextureAsset::Load failed for '" + pathStr + "': " +
                          (reason ? reason : "unknown")).c_str());
             return false;
         }
@@ -38,7 +38,7 @@ namespace Nova::Core::Asset::Assets {
         const int channels = desiredChannels > 0 ? desiredChannels : n;
         if (channels != 4) {
             stbi_image_free(data);
-            NV_LOG_WARN("TextureAsset::Load currently requires RGBA8 pixel data.");
+            NOVA_LOG_WARN("TextureAsset::Load currently requires RGBA8 pixel data.");
             return false;
         }
 

@@ -12,7 +12,7 @@
 
 namespace Nova::Core::Renderer::RHI {
 
-	struct NV_API RHI_Mesh {
+	struct NOVA_API RHI_Mesh {
 
 		RHI_Mesh() = default;
 

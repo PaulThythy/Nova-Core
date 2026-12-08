@@ -16,7 +16,7 @@ namespace Nova::Core::Renderer::RHI {
      * Which Slang type a given buffer is meant to back is determined by which `Create*` function
      * was used, not by this descriptor (kept identical across the three for simplicity).
      */
-    struct NV_API RHI_GpuBufferDesc {
+    struct NOVA_API RHI_GpuBufferDesc {
         /** Size in bytes of a single element (sizeof(T) for a Slang `ConstantBuffer<T>` etc.). */
         size_t m_ElementSize = 0;
         /** Number of elements. 1 for a plain `ConstantBuffer<T>`; >1 for an array (e.g. one region per draw call). */
@@ -30,7 +30,7 @@ namespace Nova::Core::Renderer::RHI {
     };
 
     /** Opaque handle to a buffer created via `IRenderer::CreateConstantBuffer` and friends. */
-    struct NV_API RHI_GpuBufferHandle {
+    struct NOVA_API RHI_GpuBufferHandle {
         uint32_t m_Index = UINT32_MAX;
         bool IsValid() const { return m_Index != UINT32_MAX; }
         static RHI_GpuBufferHandle Invalid() { return {}; }

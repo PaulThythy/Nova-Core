@@ -48,9 +48,9 @@ namespace Nova::Core::Renderer::RHI {
     }
 
     /** Map `RHI_ShaderStage` (single stage) to stage mask. */
-    NV_API RHI_ShaderStageMask ToStageMask(RHI_ShaderStage stage);
+    NOVA_API RHI_ShaderStageMask ToStageMask(RHI_ShaderStage stage);
 
-    NV_API const char* ShaderStageToString(RHI_ShaderStage stage);
+    NOVA_API const char* ShaderStageToString(RHI_ShaderStage stage);
 
 } // namespace Nova::Core::Renderer::RHI
 

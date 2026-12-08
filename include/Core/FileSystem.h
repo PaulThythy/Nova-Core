@@ -24,7 +24,7 @@ namespace Nova::Core {
      * Asset identity stays the virtual path (portable, serializable); call Resolve() only when
      * actually touching the filesystem.
      */
-    struct NV_API FileSystem {
+    struct NOVA_API FileSystem {
         static bool Exists(const std::filesystem::path& path);
 
         static std::filesystem::path CurrentPath();

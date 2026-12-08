@@ -18,7 +18,7 @@ namespace Nova::Core::Renderer::RHI {
      * Scoped access declaration for a single pass. Bound to the pass being set up,
      * so there is no pass index to pass around.
      */
-    class NV_API RHI_PassBuilder {
+    class NOVA_API RHI_PassBuilder {
     public:
         void Read(RHI_TextureHandle handle);
         void Write(RHI_TextureHandle handle);
@@ -53,7 +53,7 @@ namespace Nova::Core::Renderer::RHI {
      *       [&](IPassContext& ctx) { ctx.DrawFullscreen(shader); });
      *   renderer.SetRenderGraph(fg.Build(api));
      */
-    class NV_API RHI_RenderGraphBuilder {
+    class NOVA_API RHI_RenderGraphBuilder {
     public:
         RHI_TextureHandle CreateTexture(const RHI_TextureDesc& desc);
         RHI_TextureHandle ImportTexture(const RHI_TextureDesc& desc, RHI_ResourceState initialState);

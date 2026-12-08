@@ -17,7 +17,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
     class VK_Renderer;
 
     /** Single shader module (vertex or fragment). Used internally to build pipelines. */
-    class NV_API VK_ShaderModule {
+    class NOVA_API VK_ShaderModule {
     public:
         VK_ShaderModule() = default;
         ~VK_ShaderModule() { Destroy(); }
@@ -53,7 +53,7 @@ namespace Nova::Core::Renderer::Backends::Vulkan {
     };
 
     /** Vulkan pipeline + layout wrapper; derives from IShaders for SetParameter / ApplyParameters. */
-    class NV_API VK_Shaders final : public RHI::IShaders {
+    class NOVA_API VK_Shaders final : public RHI::IShaders {
     public:
         VK_Shaders() = default;
         ~VK_Shaders() override = default;

@@ -50,7 +50,7 @@ namespace Nova::Core::Renderer::RHI {
         return (static_cast<uint32_t>(flags) & static_cast<uint32_t>(test)) != 0;
     }
 
-    struct NV_API RHI_TextureDesc {
+    struct NOVA_API RHI_TextureDesc {
         uint32_t m_Width = 0;
         uint32_t m_Height = 0;
         RHI_TextureFormat m_Format = RHI_TextureFormat::Unknown;
@@ -91,7 +91,7 @@ namespace Nova::Core::Renderer::RHI {
         return (static_cast<uint32_t>(flags) & static_cast<uint32_t>(test)) != 0;
     }
 
-    struct NV_API RHI_BufferDesc {
+    struct NOVA_API RHI_BufferDesc {
         uint64_t m_Size = 0;
         RHI_BufferFormat m_Format = RHI_BufferFormat::Raw;
         RHI_BufferUsage m_Usage = RHI_BufferUsage::None;
@@ -115,7 +115,7 @@ namespace Nova::Core::Renderer::RHI {
     // Handles — every resource is an index into the graph's arrays
     // -------------------------------------------------------------------------
 
-    struct NV_API RHI_TextureHandle {
+    struct NOVA_API RHI_TextureHandle {
         uint32_t m_Index = UINT32_MAX;
         bool IsValid() const { return m_Index != UINT32_MAX; }
         static RHI_TextureHandle Invalid() { return {}; }
@@ -123,7 +123,7 @@ namespace Nova::Core::Renderer::RHI {
         friend bool operator!=(const RHI_TextureHandle& a, const RHI_TextureHandle& b) { return !(a == b); }
     };
 
-    struct NV_API RHI_BufferHandle {
+    struct NOVA_API RHI_BufferHandle {
         uint32_t m_Index = UINT32_MAX;
         bool IsValid() const { return m_Index != UINT32_MAX; }
         static RHI_BufferHandle Invalid() { return {}; }
@@ -131,7 +131,7 @@ namespace Nova::Core::Renderer::RHI {
         friend bool operator!=(const RHI_BufferHandle& a, const RHI_BufferHandle& b) { return !(a == b); }
     };
 
-    struct NV_API RHI_ShaderHandle {
+    struct NOVA_API RHI_ShaderHandle {
         uint32_t m_Index = UINT32_MAX;
         bool IsValid() const { return m_Index != UINT32_MAX; }
         static RHI_ShaderHandle Invalid() { return {}; }
@@ -176,7 +176,7 @@ namespace Nova::Core::Renderer::RHI {
         Equal,
     };
 
-    struct NV_API RHI_ShaderDesc {
+    struct NOVA_API RHI_ShaderDesc {
         std::string m_Name;
 
         /** Shader stages, typically ShaderAssets acquired via AssetManager. */
@@ -208,7 +208,7 @@ namespace Nova::Core::Renderer::RHI {
     // Pass execution context — abstract interface passed to each pass callback
     // -------------------------------------------------------------------------
 
-    class NV_API IPassContext {
+    class NOVA_API IPassContext {
     public:
         virtual ~IPassContext() = default;
 
@@ -247,7 +247,7 @@ namespace Nova::Core::Renderer::RHI {
 
     static constexpr size_t RHI_InvalidPassIndex = static_cast<size_t>(-1);
 
-    struct NV_API RHI_RenderGraphPassDesc {
+    struct NOVA_API RHI_RenderGraphPassDesc {
         std::string m_Name;
 
         std::vector<RHI_TextureHandle> m_ReadTextures;
@@ -265,20 +265,20 @@ namespace Nova::Core::Renderer::RHI {
         std::function<void(IPassContext&)> m_Execute;
     };
 
-    struct NV_API RHI_RenderGraphTextureResource {
+    struct NOVA_API RHI_RenderGraphTextureResource {
         RHI_TextureDesc m_Desc;
         bool m_Imported = false;
         bool m_IsSwapchain = false;
         RHI_ResourceState m_InitialState = RHI_ResourceState::Undefined;
     };
 
-    struct NV_API RHI_RenderGraphBufferResource {
+    struct NOVA_API RHI_RenderGraphBufferResource {
         RHI_BufferDesc m_Desc;
         bool m_Imported = false;
     };
 
     /** Raw declaration filled by RHI_RenderGraphBuilder (before compilation). */
-    struct NV_API RHI_RenderGraphData {
+    struct NOVA_API RHI_RenderGraphData {
         std::vector<RHI_RenderGraphTextureResource> m_Textures;
         std::vector<RHI_RenderGraphBufferResource> m_Buffers;
         std::vector<RHI_ShaderDesc> m_Shaders;
@@ -286,7 +286,7 @@ namespace Nova::Core::Renderer::RHI {
     };
 
     /** Output of RHI_RenderGraphCompiler: declared data + deterministic execution order. */
-    struct NV_API RHI_CompiledRenderGraph {
+    struct NOVA_API RHI_CompiledRenderGraph {
         RHI_RenderGraphData m_Data;
         std::vector<size_t> m_ExecutionOrder;
         /** False if a cycle was detected (order falls back to declaration order). */

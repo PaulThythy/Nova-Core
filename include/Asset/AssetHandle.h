@@ -11,7 +11,7 @@ namespace Nova::Core::Asset {
 	 * Does not keep the asset alive — resolve via AssetManager::GetAsset.
 	 */
 	template <typename T>
-	struct NV_API AssetHandle {
+	struct NOVA_API AssetHandle {
 		UUID m_Id = kInvalidUUID;
 
 		bool IsValid() const { return m_Id != kInvalidUUID; }

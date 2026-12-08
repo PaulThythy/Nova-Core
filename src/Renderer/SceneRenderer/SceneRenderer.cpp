@@ -24,9 +24,9 @@ namespace Nova::Core::Renderer {
         std::shared_ptr<Asset::Assets::ShaderAsset> LoadShader(const std::filesystem::path& uri) {
             auto shader = Asset::AssetManager::Get().AcquireAndLoad<Asset::Assets::ShaderAsset>(uri);
             if (shader && !shader->IsLoaded()) {
-                NV_LOG_WARN(("Failed to compile shader asset: " + uri.generic_string()).c_str());
+                NOVA_LOG_WARN(("Failed to compile shader asset: " + uri.generic_string()).c_str());
                 if (!shader->GetLastLog().empty())
-                    NV_LOG_WARN(shader->GetLastLog().c_str());
+                    NOVA_LOG_WARN(shader->GetLastLog().c_str());
             }
             return shader;
         }
@@ -156,7 +156,7 @@ namespace Nova::Core::Renderer {
 
         m_Renderer->SetRenderGraph(fg.Build(m_Renderer->GetGraphicsAPI()));
         if (!m_Renderer->GetRenderGraph()) {
-            NV_LOG_ERROR("SceneRenderer: failed to build the render graph.");
+            NOVA_LOG_ERROR("SceneRenderer: failed to build the render graph.");
             m_Renderer = nullptr;
             return false;
         }
@@ -270,7 +270,7 @@ namespace Nova::Core::Renderer {
     }
 
     void SceneRenderer::Resize(uint32_t width, uint32_t height) {
-        NV_ASSERT_MSG(m_Renderer, "SceneRenderer is not initialized.");
+        NOVA_ASSERT_MSG(m_Renderer, "SceneRenderer is not initialized.");
         if (width == 0 || height == 0)
             return;
 
@@ -300,7 +300,7 @@ namespace Nova::Core::Renderer {
     }
 
     void SceneRenderer::PrepareFrame(const Scene::Scene& scene, const Math::Camera& camera, const SceneFrameTiming& timing) {
-        NV_ASSERT_MSG(m_Renderer, "SceneRenderer is not initialized.");
+        NOVA_ASSERT_MSG(m_Renderer, "SceneRenderer is not initialized.");
         auto* graph = m_Renderer->GetRenderGraph();
         if (!graph)
             return;
@@ -395,7 +395,7 @@ namespace Nova::Core::Renderer {
     }
 
     void SceneRenderer::UploadSceneUniforms(int lightIndex) {
-        NV_ASSERT_MSG(m_Camera, "Camera is not bound for this frame.");
+        NOVA_ASSERT_MSG(m_Camera, "Camera is not bound for this frame.");
 
         const auto* engine = GetEngine();
         if (!engine || !engine->m_Scene.m_Uniforms.IsValid())
