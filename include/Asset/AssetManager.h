@@ -12,8 +12,8 @@
 #include <unordered_map>
 
 #include "Api.h"
-#include "AssetHandle.h"
-#include "Asset.h"
+#include "Asset/Asset.h"
+#include "Asset/AssetHandle.h"
 #include "Core/Assert.h"
 #include "Core/FileSystem.h"
 #include "Core/UUID.h"

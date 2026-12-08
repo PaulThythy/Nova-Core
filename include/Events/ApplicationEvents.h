@@ -6,7 +6,7 @@
 #include <format>
 
 #include "Api.h"
-#include "Event.h"
+#include "Events/Event.h"
 
 namespace Nova::Core::Events {
 

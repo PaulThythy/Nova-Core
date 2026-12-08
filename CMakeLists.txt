@@ -2,8 +2,8 @@
 
 option(NOVA_CORE_BUILD_TESTS "Build Nova-Core unit tests (doctest)" OFF)
 
-file(GLOB_RECURSE SOURCES src/**.cpp)
-file(GLOB_RECURSE HEADERS include/**.h include/**.hpp)
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
+file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS include/*.h include/*.hpp)
 
 if(BUILD_SHARED_LIBS)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
