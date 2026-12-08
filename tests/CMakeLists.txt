@@ -18,11 +18,14 @@ target_include_directories(Nova-Core-Tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 set_target_properties(Nova-Core-Tests PROPERTIES FOLDER "Tests")
 
-if(COMMAND nova_set_runtime_output)
+# Build defs come from Core; runtime output / opts depend on standalone vs monorepo.
+nova_core_apply_build_definitions(Nova-Core-Tests)
+if(NOVA_CORE_IS_TOP_LEVEL)
+    nova_core_apply_optimization_options(Nova-Core-Tests)
+    nova_core_set_runtime_output(Nova-Core-Tests)
+else()
+    nova_apply_optimization_options(Nova-Core-Tests)
     nova_set_runtime_output(Nova-Core-Tests)
-endif()
-if(COMMAND nova_configure_target)
-    nova_configure_target(Nova-Core-Tests)
 endif()
 
 include("${DOCTEST_CMAKE_HELPER}")

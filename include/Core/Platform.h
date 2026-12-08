@@ -1,7 +1,7 @@
 #ifndef PLATFORM_H
 #define PLATFORM_H
 
-// Platform macros are injected by CMake (see cmake/NovaCompileOptions.cmake):
+// Platform macros are injected by CMake (see Nova-Core/cmake/NovaCoreOptions.cmake):
 //   NOVA_WINDOWS | NOVA_LINUX | NOVA_MACOS | NOVA_UNKNOWN_PLATFORM
 //
 // Build-type macros (same source):

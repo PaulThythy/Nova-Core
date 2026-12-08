@@ -3,7 +3,7 @@
 #include "Core/Application.h"
 #include "Core/Platform.h"
 
-#if defined(NOVA_WINDOWS) || defined(NOVA_LINUX)
+#if defined(NOVA_WINDOWS) || defined(NOVA_LINUX) || defined(NOVA_MACOS)
 
 namespace Nova::Core::Detail {
 
@@ -18,7 +18,7 @@ namespace Nova::Core::Detail {
 } // namespace Nova::Core::Detail
 
 // Dist on Windows: GUI subsystem entry (no console window).
-// Debug / Release / … and Linux: standard console-capable main.
+// Other desktop platforms / configs: standard console-capable main.
 #if defined(NOVA_WINDOWS) && defined(NOVA_DIST)
 
 #ifndef NOMINMAX
@@ -41,6 +41,6 @@ int main(int argc, char** argv)
 
 #endif // NOVA_WINDOWS && NOVA_DIST
 
-#endif // NOVA_WINDOWS || NOVA_LINUX
+#endif // NOVA_WINDOWS || NOVA_LINUX || NOVA_MACOS
 
 #endif // ENTRYPOINT_H

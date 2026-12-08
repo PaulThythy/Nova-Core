@@ -1,6 +1,16 @@
 # Nova-Core
 
-Core module of Nova game engine.
+Core module of Nova game engine. Can be built from the Nova monorepo or as a **standalone** CMake project.
+
+## Standalone build
+
+```bash
+cmake -S . -B Build -G "Ninja Multi-Config" -DNOVA_CORE_BUILD_TESTS=ON
+cmake --build Build --config Debug --target Nova-Core Nova-Core-Tests
+./Bin/Debug/Nova-Core-Tests
+```
+
+Platform macros (`NOVA_WINDOWS` / `NOVA_LINUX` / `NOVA_MACOS`) and build-type macros are defined in `cmake/NovaCoreOptions.cmake` and applied publicly on the `Nova-Core` target.
 
 ## Tracy (frame profiler)
 
