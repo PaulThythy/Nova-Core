@@ -1,5 +1,7 @@
 ## NOVA-CORE ##
 
+option(NOVA_CORE_BUILD_TESTS "Build Nova-Core unit tests (doctest)" OFF)
+
 file(GLOB_RECURSE SOURCES src/**.cpp)
 file(GLOB_RECURSE HEADERS include/**.h include/**.hpp)
 
@@ -58,3 +60,9 @@ target_compile_definitions(Nova-Core
     PUBLIC
         $<$<CONFIG:Debug>:NV_ENABLE_ASSERTS>
 )
+
+# Unit tests (doctest vendor is pulled in only when this or NOVA_BUILD_TESTS is ON).
+if(NOVA_CORE_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

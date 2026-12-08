@@ -1,6 +1,23 @@
 ## NOVA-CORE VENDORS ##
 # Builds third-party libraries only. Consumers link the exported targets.
 
+# doctest — only when Core or engine tests are enabled (header-only + optional static main).
+# NOVA_BUILD_TESTS is defined by the Nova root; treat it as OFF when Core is configured alone.
+if(NOT DEFINED NOVA_BUILD_TESTS)
+    set(NOVA_BUILD_TESTS OFF)
+endif()
+if(NOVA_CORE_BUILD_TESTS OR NOVA_BUILD_TESTS)
+    set(DOCTEST_WITH_TESTS OFF CACHE BOOL "" FORCE)
+    set(DOCTEST_NO_INSTALL ON CACHE BOOL "" FORCE)
+    set(DOCTEST_WITH_MAIN_IN_STATIC_LIB ON CACHE BOOL "" FORCE)
+    add_subdirectory(doctest EXCLUDE_FROM_ALL)
+    if(TARGET doctest_with_main)
+        set_target_properties(doctest doctest_with_main PROPERTIES FOLDER "Vendor")
+    elseif(TARGET doctest)
+        set_target_properties(doctest PROPERTIES FOLDER "Vendor")
+    endif()
+endif()
+
 # SDL3
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
