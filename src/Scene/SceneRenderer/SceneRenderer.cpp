@@ -1,4 +1,4 @@
-#include "Renderer/SceneRenderer/SceneRenderer.h"
+#include "Scene/SceneRenderer/SceneRenderer.h"
 
 #include <algorithm>
 #include <cmath>

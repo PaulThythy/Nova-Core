@@ -1,7 +1,7 @@
 #include "Asset/AssetManager.h"
 #include "Asset/Assets/MeshAsset.h"
 #include "Math/Camera.h"
-#include "Renderer/SceneRenderer/SceneRenderBatches.h"
+#include "Scene/SceneRenderer/SceneRenderBatches.h"
 #include "Scene/Components/MeshComponent.h"
 #include "Scene/Components/MeshRendererComponent.h"
 #include "Scene/Components/TransformComponent.h"

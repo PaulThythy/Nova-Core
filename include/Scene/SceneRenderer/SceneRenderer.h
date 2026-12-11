@@ -9,9 +9,9 @@
 #include "Renderer/RHI/RHI_Mesh.h"
 #include "Renderer/RHI/RHI_Renderer.h"
 #include "Renderer/RHI/RHI_ShaderUniforms.h"
-#include "Renderer/SceneRenderer/RenderDebugMode.h"
-#include "Renderer/SceneRenderer/SceneRenderBatches.h"
-#include "Renderer/SceneRenderer/SceneRenderExtension.h"
+#include "Scene/SceneRenderer/RenderDebugMode.h"
+#include "Scene/SceneRenderer/SceneRenderBatches.h"
+#include "Scene/SceneRenderer/SceneRenderExtension.h"
 
 namespace Nova::Core::Scene {
     class Scene;
