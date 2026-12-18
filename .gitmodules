@@ -36,3 +36,6 @@
 [submodule "vendors/doctest"]
 	path = vendors/doctest
 	url = https://github.com/doctest/doctest.git
+[submodule "vendors/yaml-cpp"]
+	path = vendors/yaml-cpp
+	url = https://github.com/jbeder/yaml-cpp.git
