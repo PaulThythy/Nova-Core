@@ -26,6 +26,12 @@ namespace Nova::Core::Scene {
 		m_Nodes.emplace(m_Root, Node{ entt::null, {} });
 	}
 
+	void Scene::SetName(const std::string& name) {
+		m_Name = name;
+		if (auto* nc = m_Registry.try_get<Components::NameComponent>(m_Root))
+			nc->m_Name = name;
+	}
+
 	void Scene::Clear() {
 		m_Registry.clear();
 		m_EntityMap.clear();

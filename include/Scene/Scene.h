@@ -54,6 +54,7 @@ namespace Nova::Core::Scene {
 		void Clear();
 
 		std::string GetName() const { return m_Name; }
+		void SetName(const std::string& name);
 
 	private:
 		struct NOVA_API EntityHash {
