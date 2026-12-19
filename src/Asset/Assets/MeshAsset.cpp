@@ -1,9 +1,12 @@
 #include "Asset/Assets/MeshAsset.h"
 
+#include <cstring>
+
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 
+#include "Asset/AssetPack.h"
 #include "Core/Log.h"
 
 #include "Renderer/RHI/RHI_Mesh.h"
@@ -13,6 +16,17 @@ namespace Nova::Core::Asset::Assets {
     namespace {
         constexpr const char* kEngineScheme = "Engine:";
         constexpr const char* kPrimitiveFolder = "Primitives/";
+
+        constexpr uint32_t kCookedMeshMagic = 0x534D564E; // 'NVMS'
+        constexpr uint32_t kCookedMeshVersion = 1;
+
+        struct CookedMeshHeader {
+            uint32_t m_Magic = kCookedMeshMagic;
+            uint32_t m_Version = kCookedMeshVersion;
+            uint32_t m_VertexStride = sizeof(Math::Vertex);
+            uint32_t m_VertexCount = 0;
+            uint32_t m_IndexCount = 0;
+        };
     }
 
     MeshAsset::MeshAsset(std::filesystem::path path, MeshAssetDesc desc)
@@ -107,10 +121,91 @@ namespace Nova::Core::Asset::Assets {
             return LoadPrimitive(m_Primitive);
         }
 
+        if (auto pack = AssetPack::GetActive(); pack && pack->Contains(m_Path))
+            return LoadFromPack();
         return LoadFromFile();
     }
 
     bool MeshAsset::LoadFromFile() {
+        std::string error;
+        m_CPUMesh = ImportFromFile(GetResolvedPath(), error);
+        if (!m_CPUMesh) {
+            NOVA_LOG_WARN(("MeshAsset import failed for '" + m_Path.generic_string() + "': " + error).c_str());
+            return false;
+        }
+        return true;
+    }
+
+    bool MeshAsset::LoadFromPack() {
+        auto pack = AssetPack::GetActive();
+        const AssetPackEntry* entry = pack ? pack->Find(m_Path) : nullptr;
+        if (!entry || entry->m_Type != AssetPackEntryType::Mesh) {
+            NOVA_LOG_WARN(("MeshAsset: '" + m_Path.generic_string() + "' is not a cooked mesh in the asset pack").c_str());
+            return false;
+        }
+
+        Buffer data;
+        std::string error;
+        if (pack->Read(m_Path, data, error))
+            m_CPUMesh = LoadCooked(data, error);
+        if (!m_CPUMesh) {
+            NOVA_LOG_WARN(("MeshAsset: " + error).c_str());
+            return false;
+        }
+        return true;
+    }
+
+    bool MeshAsset::Cook(const Renderer::RHI::RHI_Mesh& mesh, Buffer& outData) {
+        CookedMeshHeader header{};
+        header.m_VertexCount = mesh.GetVertexCount();
+        header.m_IndexCount = mesh.GetIndexCount();
+
+        const uint64_t vertexBytes = static_cast<uint64_t>(header.m_VertexCount) * sizeof(Math::Vertex);
+        const uint64_t indexBytes = static_cast<uint64_t>(header.m_IndexCount) * sizeof(uint32_t);
+        outData.Allocate(sizeof(header) + vertexBytes + indexBytes);
+
+        uint8_t* dst = outData.Data;
+        std::memcpy(dst, &header, sizeof(header));
+        dst += sizeof(header);
+        if (vertexBytes > 0)
+            std::memcpy(dst, mesh.GetVertices(), static_cast<size_t>(vertexBytes));
+        dst += vertexBytes;
+        if (indexBytes > 0)
+            std::memcpy(dst, mesh.GetIndices(), static_cast<size_t>(indexBytes));
+        return true;
+    }
+
+    std::shared_ptr<Renderer::RHI::RHI_Mesh> MeshAsset::LoadCooked(const Buffer& data, std::string& outError) {
+        CookedMeshHeader header{};
+        if (data.Size < sizeof(header)) {
+            outError = "cooked mesh is truncated";
+            return nullptr;
+        }
+        std::memcpy(&header, data.Data, sizeof(header));
+        if (header.m_Magic != kCookedMeshMagic || header.m_Version != kCookedMeshVersion ||
+            header.m_VertexStride != sizeof(Math::Vertex)) {
+            outError = "cooked mesh has an incompatible format";
+            return nullptr;
+        }
+
+        const uint64_t vertexBytes = static_cast<uint64_t>(header.m_VertexCount) * sizeof(Math::Vertex);
+        const uint64_t indexBytes = static_cast<uint64_t>(header.m_IndexCount) * sizeof(uint32_t);
+        if (data.Size != sizeof(header) + vertexBytes + indexBytes) {
+            outError = "cooked mesh size mismatch";
+            return nullptr;
+        }
+
+        Buffer vertices(vertexBytes);
+        Buffer indices(indexBytes);
+        const uint8_t* src = data.Data + sizeof(header);
+        if (vertexBytes > 0)
+            std::memcpy(vertices.Data, src, static_cast<size_t>(vertexBytes));
+        if (indexBytes > 0)
+            std::memcpy(indices.Data, src + vertexBytes, static_cast<size_t>(indexBytes));
+        return std::make_shared<Renderer::RHI::RHI_Mesh>(std::move(vertices), std::move(indices));
+    }
+
+    std::shared_ptr<Renderer::RHI::RHI_Mesh> MeshAsset::ImportFromFile(const std::filesystem::path& file, std::string& outError) {
         Assimp::Importer importer;
         // Nova Vulkan pipelines use CLOCKWISE front faces (see VK_PipelineCache).
         // Assimp / OBJ are typically CCW — FlipWindingOrder matches engine culling.
@@ -124,12 +219,11 @@ namespace Nova::Core::Asset::Assets {
             aiProcess_FlipUVs |
             aiProcess_FlipWindingOrder;
 
-        const aiScene* scene = importer.ReadFile(GetResolvedPath().string(), flags);
+        const aiScene* scene = importer.ReadFile(file.string(), flags);
         if (!scene || !scene->mRootNode || (scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE) || scene->mNumMeshes == 0) {
             const char* err = importer.GetErrorString();
-            NOVA_LOG_WARN(("MeshAsset Assimp failed for '" + m_Path.generic_string() + "': " +
-                         (err && err[0] ? err : "unknown")).c_str());
-            return false;
+            outError = std::string("Assimp: ") + (err && err[0] ? err : "unknown error");
+            return nullptr;
         }
 
         std::vector<Math::Vertex> vertices;
@@ -232,13 +326,11 @@ namespace Nova::Core::Asset::Assets {
         }
 
         if (vertices.empty() || indices.empty()) {
-            NOVA_LOG_WARN(("MeshAsset: no geometry in '" + m_Path.generic_string() + "'").c_str());
-            return false;
+            outError = "no geometry";
+            return nullptr;
         }
 
-        m_Primitive = MeshPrimitive::Unknown;
-        m_CPUMesh = std::make_shared<Renderer::RHI::RHI_Mesh>(std::move(vertices), std::move(indices));
-        return static_cast<bool>(m_CPUMesh);
+        return std::make_shared<Renderer::RHI::RHI_Mesh>(std::move(vertices), std::move(indices));
     }
 
     bool MeshAsset::LoadPrimitive(MeshPrimitive primitive) {

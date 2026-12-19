@@ -26,6 +26,11 @@ namespace Nova::Core::Asset::Assets {
     public:
         TextureAsset(std::filesystem::path path, TextureAssetDesc desc = {});
 
+        /** True for texture file formats (AssetFileFormat::Png, Jpg, …). */
+        static bool IsSupportedFileExtension(const std::filesystem::path& path) {
+            return Asset::IsSupportedFileExtension(path, AssetType::Texture);
+        }
+
         bool Load() override;
         bool Reload() override;
         bool IsLoaded() const override { return m_Loaded && m_CPUTexture != nullptr; }

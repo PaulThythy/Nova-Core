@@ -1,6 +1,7 @@
 #ifndef ASSET_H
 #define ASSET_H
 
+#include <cstdint>
 #include <filesystem>
 
 #include "Api.h"
@@ -18,6 +19,49 @@ namespace Nova::Core::Asset {
 		Audio,
 		Script
 	};
+
+	/**
+	 * File formats the engine can load as assets. The extension and owning AssetType
+	 * live with the enum (see AssetFileFormatExtension / AssetFileFormatType).
+	 */
+	enum class AssetFileFormat : uint8_t {
+		Unknown = 0,
+
+		// Mesh (Assimp)
+		Obj,
+		Fbx,
+		Gltf,
+		Glb,
+		Dae,
+		ThreeDS, // .3ds
+		Blend,
+		Ply,
+		Stl,
+		X,
+		Md5Mesh,
+		Off,
+
+		// Texture (stb_image)
+		Png,
+		Jpg,
+		Jpeg,
+		Tga,
+		Bmp,
+		Psd,
+		Gif,
+		Hdr,
+		Pic,
+
+		// Shader (Slang)
+		Slang,
+	};
+
+	/** Extension with leading '.', or "" for Unknown. */
+	NOVA_API const char* AssetFileFormatExtension(AssetFileFormat format);
+	/** Asset type that loads this format, or Unknown. */
+	NOVA_API AssetType AssetFileFormatType(AssetFileFormat format);
+	/** Format matching `path`'s extension (case-insensitive), or Unknown. */
+	NOVA_API AssetFileFormat AssetFileFormatFromPath(const std::filesystem::path& path);
 
 	// TODO: add:
 	/*
@@ -37,6 +81,9 @@ namespace Nova::Core::Asset {
 		const std::filesystem::path& GetPath() const { return m_Path; }
 		/** Filesystem location of the asset source (mounts resolved). */
 		std::filesystem::path GetResolvedPath() const { return FileSystem::Resolve(m_Path); }
+
+		/** True if `path` uses a file format owned by `type` (see AssetFileFormat). */
+		static bool IsSupportedFileExtension(const std::filesystem::path& path, AssetType type);
 
 		/** Load or compile asset data into memory (idempotent if already ready). */
 		virtual bool Load() = 0;

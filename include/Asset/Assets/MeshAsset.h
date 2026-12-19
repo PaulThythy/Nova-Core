@@ -7,6 +7,7 @@
 
 #include "Api.h"
 #include "Asset/Asset.h"
+#include "Core/Buffer.h"
 #include "Renderer/RHI/RHI_Mesh.h"
 
 namespace Nova::Core::Asset::Assets {
@@ -76,6 +77,21 @@ namespace Nova::Core::Asset::Assets {
         /** Fixed AssetID of an engine primitive, kInvalidUUID for MeshPrimitive::Unknown. */
         static UUID GetPrimitiveAssetID(MeshPrimitive primitive);
 
+        /** True for `Engine://Primitives/<Name>`: generated procedurally, never read from disk or a pack. */
+        static bool IsPrimitivePath(const std::filesystem::path& path) { return IsEnginePrimitivePath(path, nullptr); }
+
+        /** True for mesh file formats (AssetFileFormat::Obj, Fbx, Gltf, …). */
+        static bool IsSupportedFileExtension(const std::filesystem::path& path) {
+            return Asset::IsSupportedFileExtension(path, AssetType::Mesh);
+        }
+
+        /** Imports a mesh file with Assimp, merging every sub-mesh into one. */
+        static std::shared_ptr<Renderer::RHI::RHI_Mesh> ImportFromFile(const std::filesystem::path& file, std::string& outError);
+
+        /** Binary form stored in asset packs (raw vertex / index arrays). */
+        static bool Cook(const Renderer::RHI::RHI_Mesh& mesh, Buffer& outData);
+        static std::shared_ptr<Renderer::RHI::RHI_Mesh> LoadCooked(const Buffer& data, std::string& outError);
+
         bool Load() override;
         bool Reload() override;
         bool IsLoaded() const override { return m_Loaded; }
@@ -89,6 +105,7 @@ namespace Nova::Core::Asset::Assets {
         bool LoadFromPath();
         bool LoadPrimitive(MeshPrimitive primitive);
         bool LoadFromFile();
+        bool LoadFromPack();
 
         static bool IsEnginePrimitivePath(const std::filesystem::path& path, std::string* outName);
         static MeshPrimitive PrimitiveFromName(const std::string& name);

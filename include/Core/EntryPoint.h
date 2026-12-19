@@ -9,7 +9,10 @@ namespace Nova::Core::Detail {
 
     inline int Main(int argc, char** argv)
     {
+        // nullptr: the application refused to start (e.g. missing game data), already reported.
         Application* app = CreateApplication({ argc, argv });
+        if (!app)
+            return 1;
         app->Run();
         delete app;
         return 0;

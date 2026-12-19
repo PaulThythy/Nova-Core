@@ -44,6 +44,18 @@ namespace Nova::Core::Renderer::RHI {
         std::ifstream is(path, std::ios::binary);
         if (!is.is_open()) return false;
 
+        return RHI_ShaderCache::ReadReflection(is, out);
+    }
+
+    void SaveReflectionCache(const std::filesystem::path& dir, const std::string& hash, const RHI_ProgramReflection& refl) {
+        const auto path = GetReflectionCachePath(dir, hash);
+        std::ofstream os(path, std::ios::binary);
+        if (!os.is_open()) return;
+
+        RHI_ShaderCache::WriteReflection(os, refl);
+    }
+
+    bool RHI_ShaderCache::ReadReflection(std::istream& is, RHI_ProgramReflection& out) {
         uint32_t magic = 0, version = 0;
         if (!ReadU32(is, magic) || magic != kReflectionCacheMagic) return false;
         if (!ReadU32(is, version) || version != kReflectionCacheVersion) return false;
@@ -105,11 +117,7 @@ namespace Nova::Core::Renderer::RHI {
         return true;
     }
 
-    void SaveReflectionCache(const std::filesystem::path& dir, const std::string& hash, const RHI_ProgramReflection& refl) {
-        const auto path = GetReflectionCachePath(dir, hash);
-        std::ofstream os(path, std::ios::binary);
-        if (!os.is_open()) return;
-
+    void RHI_ShaderCache::WriteReflection(std::ostream& os, const RHI_ProgramReflection& refl) {
         WriteU32(os, kReflectionCacheMagic);
         WriteU32(os, kReflectionCacheVersion);
 

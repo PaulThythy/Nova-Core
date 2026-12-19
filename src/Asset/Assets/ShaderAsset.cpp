@@ -1,11 +1,32 @@
 #include "Asset/Assets/ShaderAsset.h"
+
+#include <cstring>
+#include <sstream>
+
+#include "Asset/AssetPack.h"
 #include "Core/FileSystem.h"
 #include "Core/Log.h"
+#include "Renderer/RHI/RHI_ShaderCache.h"
 
 namespace Nova::Core::Asset::Assets {
 
     using namespace Nova::Core;
     using namespace Nova::Core::Renderer;
+
+    namespace {
+        constexpr uint32_t kCookedShaderMagic = 0x4853564E; // 'NVSH'
+        constexpr uint32_t kCookedShaderVersion = 1;
+
+        template <typename T>
+        void WritePod(std::ostream& os, const T& value) {
+            os.write(reinterpret_cast<const char*>(&value), sizeof(T));
+        }
+
+        template <typename T>
+        bool ReadPod(std::istream& is, T& value) {
+            return static_cast<bool>(is.read(reinterpret_cast<char*>(&value), sizeof(T)));
+        }
+    }
 
     ShaderAsset::ShaderAsset(std::filesystem::path shaderPath, RHI::RHI_ShaderCompileInput compileInput)
         : Asset(AssetType::Shader, std::move(shaderPath)),
@@ -62,6 +83,56 @@ namespace Nova::Core::Asset::Assets {
         return CompileInternal(m_Input.m_TargetApi, true);
     }
 
+    bool ShaderAsset::Cook(Buffer& outData) const {
+        if (!m_CompiledVulkan || m_FormatVulkan != RHI::RHI_ShaderBinaryFormat::Spirv)
+            return false;
+
+        std::ostringstream os(std::ios::binary);
+        WritePod(os, kCookedShaderMagic);
+        WritePod(os, kCookedShaderVersion);
+        WritePod(os, static_cast<uint32_t>(m_Input.m_Stage));
+        WritePod(os, static_cast<uint32_t>(m_FormatVulkan));
+        WritePod(os, m_BinaryVulkan.Size);
+        os.write(reinterpret_cast<const char*>(m_BinaryVulkan.Data), static_cast<std::streamsize>(m_BinaryVulkan.Size));
+        RHI::RHI_ShaderCache::WriteReflection(os, m_ReflectionVulkan);
+
+        const std::string bytes = os.str();
+        outData.Allocate(bytes.size());
+        std::memcpy(outData.Data, bytes.data(), bytes.size());
+        return true;
+    }
+
+    bool ShaderAsset::LoadCooked(const Buffer& data) {
+        std::istringstream is(std::string(reinterpret_cast<const char*>(data.Data), static_cast<size_t>(data.Size)),
+            std::ios::binary);
+
+        uint32_t magic = 0, version = 0, stage = 0, format = 0;
+        uint64_t binarySize = 0;
+        if (!ReadPod(is, magic) || magic != kCookedShaderMagic || !ReadPod(is, version) || version != kCookedShaderVersion ||
+            !ReadPod(is, stage) || !ReadPod(is, format) || !ReadPod(is, binarySize) || binarySize > data.Size) {
+            m_LastLog = "Cooked shader has an incompatible format: " + m_Path.generic_string();
+            return false;
+        }
+
+        Buffer binary(binarySize);
+        RHI::RHI_ProgramReflection reflection{};
+        if (!is.read(reinterpret_cast<char*>(binary.Data), static_cast<std::streamsize>(binarySize)) ||
+            !RHI::RHI_ShaderCache::ReadReflection(is, reflection)) {
+            m_LastLog = "Cooked shader is truncated: " + m_Path.generic_string();
+            return false;
+        }
+
+        m_Input.m_Stage = static_cast<RHI::RHI_ShaderStage>(stage);
+        m_FormatVulkan = static_cast<RHI::RHI_ShaderBinaryFormat>(format);
+        m_BinaryVulkan = std::move(binary);
+        m_ReflectionVulkan = std::move(reflection);
+        m_SourceVulkan.clear();
+        m_CompiledVulkan = true;
+        m_LastCompiledApi = GraphicsAPI::Vulkan;
+        m_LastLog.clear();
+        return true;
+    }
+
     bool ShaderAsset::CompileInternal(GraphicsAPI api, bool force) {
         if (api != GraphicsAPI::Vulkan) {
             m_LastLog = "ShaderAsset::CompileInternal: la compilation de shaders n'est supportée que pour Vulkan (OpenGL retiré).";
@@ -71,6 +142,18 @@ namespace Nova::Core::Asset::Assets {
         if (api == GraphicsAPI::Vulkan && m_CompiledVulkan && !force) {
             m_LastCompiledApi = api;
             return true;
+        }
+
+        // Shipped games carry precompiled shaders: no Slang compilation (nor shader sources) needed.
+        if (auto pack = AssetPack::GetActive(); pack && pack->Contains(m_Path)) {
+            Buffer cooked;
+            std::string error;
+            if (!pack->Read(m_Path, cooked, error)) {
+                m_LastLog = std::move(error);
+                m_CompiledVulkan = false;
+                return false;
+            }
+            return LoadCooked(cooked);
         }
 
         RHI::RHI_ShaderCompileInput opts = m_Input;

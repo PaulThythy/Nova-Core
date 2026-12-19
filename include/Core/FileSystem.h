@@ -62,6 +62,12 @@ namespace Nova::Core {
             const Buffer& buffer,
             std::string& outError);
 
+        /** Creates missing parent directories. */
+        static bool WriteTextFile(
+            const std::filesystem::path& path,
+            std::string_view text,
+            std::string& outError);
+
         /** Mount (or remount) `name` on `root`. `root` is made absolute. */
         static void Mount(std::string_view name, const std::filesystem::path& root);
         static void Unmount(std::string_view name);

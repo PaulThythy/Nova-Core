@@ -1,6 +1,8 @@
 #ifndef SHADERASSET_H
 #define SHADERASSET_H
 
+#include <filesystem>
+
 #include "Api.h"
 #include "Asset/Asset.h"
 #include "Core/Buffer.h"
@@ -18,6 +20,11 @@ namespace Nova::Core::Asset::Assets {
         ShaderAsset(std::filesystem::path shaderPath,
             Nova::Core::Renderer::RHI::RHI_ShaderCompileInput compileInput = {});
 
+        /** True for shader source formats (AssetFileFormat::Slang). */
+        static bool IsSupportedFileExtension(const std::filesystem::path& path) {
+            return Asset::IsSupportedFileExtension(path, AssetType::Shader);
+        }
+
         bool Load() override { return Compile(); }
         bool Reload() override { return Recompile(); }
         bool IsLoaded() const override { return m_CompiledVulkan; }
@@ -25,6 +32,12 @@ namespace Nova::Core::Asset::Assets {
         bool Compile() override;
         /** Force recompilation, useful for hot reload workflows. */
         bool Recompile() override;
+
+        /**
+         * Binary form stored in asset packs: compiled SPIR-V + reflection. Requires IsLoaded().
+         * When the active asset pack contains this shader, Compile() loads it instead of running Slang.
+         */
+        bool Cook(Nova::Core::Buffer& outData) const;
 
         // Accessors populated after compilation.
         const Nova::Core::Buffer& GetBinary() const override;
@@ -43,6 +56,7 @@ namespace Nova::Core::Asset::Assets {
 
     private:
         bool CompileInternal(Nova::Core::GraphicsAPI api, bool force);
+        bool LoadCooked(const Nova::Core::Buffer& data);
 
         Nova::Core::Renderer::RHI::RHI_ShaderCompileInput m_Input;
 

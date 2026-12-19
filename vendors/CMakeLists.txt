@@ -148,6 +148,18 @@ if(BUILD_SHARED_LIBS)
     endif()
 endif()
 
+# yaml-cpp (static; project / scene serialization)
+set(YAML_CPP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(YAML_CPP_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(YAML_CPP_BUILD_CONTRIB OFF CACHE BOOL "" FORCE)
+set(YAML_CPP_INSTALL OFF CACHE BOOL "" FORCE)
+set(YAML_CPP_FORMAT_SOURCE OFF CACHE BOOL "" FORCE)
+set(YAML_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+add_subdirectory(yaml-cpp EXCLUDE_FROM_ALL)
+if(BUILD_SHARED_LIBS AND TARGET yaml-cpp)
+    set_property(TARGET yaml-cpp PROPERTY POSITION_INDEPENDENT_CODE ON)
+endif()
+
 # Tracy (client only — the profiler GUI is a separate Tracy build)
 # TRACY_ENABLE is left OFF in Tracy's own options; Nova injects it per-config below
 # so Dist builds stay free of profiling overhead under multi-config generators.

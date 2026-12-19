@@ -190,6 +190,18 @@ namespace Nova::Core {
         return true;
     }
 
+    bool FileSystem::WriteTextFile(
+        const std::filesystem::path& path,
+        std::string_view text,
+        std::string& outError)
+    {
+        if (path.has_parent_path() && !Exists(path.parent_path()) && !CreateDirectories(path.parent_path())) {
+            outError = "Failed to create directory: " + path.parent_path().string();
+            return false;
+        }
+        return WriteBinaryFile(path, text.data(), text.size(), outError);
+    }
+
     bool FileSystem::ReadBinaryFile(
         const std::filesystem::path& path,
         Buffer& outBuffer,

@@ -3,6 +3,7 @@
 #include <cstring>
 #include <string>
 
+#include "Asset/AssetPack.h"
 #include "Core/Buffer.h"
 #include "Core/Log.h"
 
@@ -27,7 +28,18 @@ namespace Nova::Core::Asset::Assets {
         const int desiredChannels = m_Desc.m_ForceRGBA ? 4 : 0;
 
         int w = 0, h = 0, n = 0;
-        stbi_uc* data = stbi_load(pathStr.c_str(), &w, &h, &n, desiredChannels);
+        stbi_uc* data = nullptr;
+        if (auto pack = AssetPack::GetActive(); pack && pack->Contains(m_Path)) {
+            Buffer encoded;
+            std::string error;
+            if (!pack->Read(m_Path, encoded, error)) {
+                NOVA_LOG_WARN(("TextureAsset::Load: " + error).c_str());
+                return false;
+            }
+            data = stbi_load_from_memory(encoded.Data, static_cast<int>(encoded.Size), &w, &h, &n, desiredChannels);
+        } else {
+            data = stbi_load(pathStr.c_str(), &w, &h, &n, desiredChannels);
+        }
         if (!data) {
             const char* reason = stbi_failure_reason();
             NOVA_LOG_WARN(("TextureAsset::Load failed for '" + pathStr + "': " +

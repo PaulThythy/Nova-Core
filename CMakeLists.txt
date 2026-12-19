@@ -48,7 +48,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/NovaCoreOptions.cmake")
 option(NOVA_CORE_BUILD_TESTS "Build Nova-Core unit tests (doctest)" OFF)
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
-file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS include/*.h include/*.hpp)
+file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS include/*.h include/*.hpp src/*.h)
 
 if(BUILD_SHARED_LIBS)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -84,9 +84,15 @@ target_link_libraries(Nova-Core
         VulkanMemoryAllocator
         assimp
         stb
+        yaml-cpp::yaml-cpp
 )
 
-target_include_directories(Nova-Core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(Nova-Core
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
 
 if(BUILD_SHARED_LIBS)
     set_target_properties(Nova-Core PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -105,9 +111,13 @@ target_compile_definitions(Nova-Core
         $<$<BOOL:${BUILD_SHARED_LIBS}>:NOVA_CORE_EXPORTS>
 )
 
+# Asset packs built by the editor only open in runtimes compiled with the same key.
+set(NOVA_ASSET_PACK_KEY "0x9E3779B97F4A7C15" CACHE STRING "64-bit hex key used to obfuscate asset packs (.npack)")
+
 target_compile_definitions(Nova-Core
     PRIVATE
         NOVA_CORE_ROOT_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"
+        NOVA_ASSET_PACK_KEY=${NOVA_ASSET_PACK_KEY}ull
     PUBLIC
         $<$<CONFIG:Debug>:NOVA_ENABLE_ASSERTS>
 )
