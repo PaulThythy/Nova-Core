@@ -155,6 +155,9 @@ set(YAML_CPP_BUILD_CONTRIB OFF CACHE BOOL "" FORCE)
 set(YAML_CPP_INSTALL OFF CACHE BOOL "" FORCE)
 set(YAML_CPP_FORMAT_SOURCE OFF CACHE BOOL "" FORCE)
 set(YAML_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+# yaml-cpp defaults to the static MSVC CRT (/MT) for static libs. Nova and CMake
+# use the DLL CRT (/MD); mixing them fails at link with LNK2038 / LNK2005.
+set(YAML_MSVC_SHARED_RT ON CACHE BOOL "" FORCE)
 add_subdirectory(yaml-cpp EXCLUDE_FROM_ALL)
 if(BUILD_SHARED_LIBS AND TARGET yaml-cpp)
     set_property(TARGET yaml-cpp PROPERTY POSITION_INDEPENDENT_CODE ON)
