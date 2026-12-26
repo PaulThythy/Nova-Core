@@ -36,14 +36,15 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
     set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
-    if(NOT NOVA_BIN_DIR)
-        set(NOVA_BIN_DIR "${PROJECT_SOURCE_DIR}/Bin")
-    endif()
 else()
     set(NOVA_CORE_IS_TOP_LEVEL OFF)
 endif()
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/NovaCoreOptions.cmake")
+
+if(NOVA_CORE_IS_TOP_LEVEL AND NOT NOVA_BIN_DIR)
+    set(NOVA_BIN_DIR "${PROJECT_SOURCE_DIR}/Bin/${NOVA_TARGET_ID}")
+endif()
 
 option(NOVA_CORE_BUILD_TESTS "Build Nova-Core unit tests (doctest)" OFF)
 

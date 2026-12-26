@@ -24,6 +24,34 @@ if(NOT DEFINED NOVA_PLATFORM_DEFINE)
     set(NOVA_PLATFORM_DEFINE "${NOVA_CORE_PLATFORM_DEFINE}")
 endif()
 
+# Target identity used in output folders: Bin/<Platform>-<Arch>/<Config>/
+if(WIN32)
+    set(NOVA_TARGET_PLATFORM "Windows")
+elseif(APPLE)
+    set(NOVA_TARGET_PLATFORM "macOS")
+elseif(UNIX)
+    set(NOVA_TARGET_PLATFORM "Linux")
+else()
+    set(NOVA_TARGET_PLATFORM "Unknown")
+endif()
+
+string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _nova_processor)
+if(_nova_processor MATCHES "^(amd64|x86_64|x64)$")
+    set(NOVA_TARGET_ARCH "x86_64")
+elseif(_nova_processor MATCHES "^(i[3-6]86|x86)$")
+    set(NOVA_TARGET_ARCH "x86")
+elseif(_nova_processor MATCHES "^(arm64|aarch64)$")
+    set(NOVA_TARGET_ARCH "ARM64")
+elseif(CMAKE_SYSTEM_PROCESSOR)
+    set(NOVA_TARGET_ARCH "${CMAKE_SYSTEM_PROCESSOR}")
+else()
+    set(NOVA_TARGET_ARCH "Unknown")
+endif()
+unset(_nova_processor)
+
+set(NOVA_TARGET_ID "${NOVA_TARGET_PLATFORM}-${NOVA_TARGET_ARCH}")
+message(STATUS "Nova target: ${NOVA_TARGET_ID}")
+
 function(nova_core_apply_build_definitions target)
     target_compile_definitions(${target}
         PUBLIC
@@ -68,6 +96,19 @@ function(nova_core_apply_optimization_options target)
                 $<$<CONFIG:RelWithDebInfo>:-O2>
                 $<$<CONFIG:MinSizeRel>:-Os>
         )
+        # GCC PR106103: LTO + -Os ICEs on MinGW (binds_to_current_def_p).
+        # -fno-declone-ctor-dtor is the documented workaround; keep -Os and LTO.
+        # MinSizeRel compiles with -Os and Nova uses LTO for this config. The combination causes the crash on GCC 15.2
+        if(MINGW)
+            target_compile_options(${target}
+                PRIVATE
+                    $<$<CONFIG:MinSizeRel>:-fno-declone-ctor-dtor>
+            )
+            target_link_options(${target}
+                PRIVATE
+                    $<$<CONFIG:MinSizeRel>:-fno-declone-ctor-dtor>
+            )
+        endif()
     endif()
 
     if(NOVA_CORE_IPO_SUPPORTED)
@@ -77,7 +118,7 @@ function(nova_core_apply_optimization_options target)
     endif()
 endfunction()
 
-# Executables → Bin/<Config>/ when NOVA_BIN_DIR is set (standalone or monorepo).
+# Executables → Bin/<Platform>-<Arch>/<Config>/ when NOVA_BIN_DIR is set.
 function(nova_core_set_runtime_output target)
     if(NOT NOVA_BIN_DIR)
         return()
